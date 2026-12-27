@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>提示词增强工坊 · Prompt Studio</title>
-  <meta name="description" content="输入你的原始想法与预期目的，智能识别场景并输出结构化、高执行力的增强型提示词。" />
+  <meta name="description" content="输入你的原始想法与预期目的，智能识别场景并输出结构化、高执行力的增强型提示词，支持本地持久化提示词库、JSON/Markdown 备份与可选 GitHub 仓库直存。" />
   <style>
     :root {
       --background: #f8f9fb;
@@ -71,9 +71,7 @@
       --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.45);
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -87,11 +85,7 @@
       min-height: 100vh;
     }
 
-    button, input, textarea, select {
-      font: inherit;
-      color: inherit;
-    }
-
+    button, input, textarea, select { font: inherit; color: inherit; }
     .hidden { display: none !important; }
 
     /* Header */
@@ -113,12 +107,7 @@
       gap: 12px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
     .brand-icon {
       width: 34px;
@@ -133,40 +122,13 @@
       border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      line-height: 1.25;
-    }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted-foreground); }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: var(--muted-foreground);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    /* Main Grid */
-    .main {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 20px;
-    }
-
-    .workspace-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      gap: 20px;
-      align-items: start;
-    }
+    /* Layout */
+    .main { max-width: 1280px; margin: 0 auto; padding: 20px; }
+    .workspace-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; align-items: start; }
 
     .panel {
       background-color: var(--card);
@@ -175,69 +137,17 @@
       min-width: 0;
       box-shadow: var(--shadow-sm);
     }
+    .panel-input { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+    .panel-output { overflow: hidden; display: flex; flex-direction: column; }
 
-    .panel-input {
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .panel-output {
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* Utility & Surfaces */
-    .row-between {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .flex-wrap-gap {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .presets-strip {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      white-space: nowrap;
-      padding-bottom: 4px;
-    }
-
-    .label-muted {
-      font-size: 12px;
-      color: var(--muted-foreground);
-    }
-
-    .field-label {
-      font-size: 13.5px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .flex-wrap-gap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .presets-strip { display: flex; align-items: center; gap: 6px; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .label-muted { font-size: 12px; color: var(--muted-foreground); }
+    .field-label { font-size: 13.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
     .required { color: var(--error); font-size: 12px; }
-
-    .section-divider {
-      padding-top: 12px;
-      border-top: 1px solid var(--card-border);
-    }
-
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .section-divider { padding-top: 12px; border-top: 1px solid var(--card-border); }
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
 
     .field-input {
       width: 100%;
@@ -250,11 +160,11 @@
       line-height: 1.6;
       transition: border-color 150ms ease, box-shadow 150ms ease;
     }
-
     textarea.field-input { resize: vertical; }
-    select.field-input { padding: 7px 10px; font-size: 12.5px; }
-    input[type="search"].field-input { padding: 7px 10px; font-size: 12.5px; }
-
+    select.field-input, input[type="search"].field-input, input[type="text"].field-input, input[type="password"].field-input {
+      padding: 7px 10px;
+      font-size: 12.5px;
+    }
     .field-input::placeholder { color: var(--placeholder); }
     .field-input:focus {
       outline: none;
@@ -262,11 +172,7 @@
       box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent);
     }
 
-    .select-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
+    .select-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
     /* Buttons & Chips */
     .btn-primary {
@@ -274,8 +180,8 @@
       color: var(--primary-foreground);
       border: 1px solid transparent;
       border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 13px;
+      padding: 7px 13px;
+      font-size: 12.5px;
       font-weight: 500;
       display: inline-flex;
       align-items: center;
@@ -284,15 +190,10 @@
       cursor: pointer;
       transition: opacity 150ms ease, transform 120ms ease;
     }
-
-    .btn-primary:hover { opacity: 0.92; }
-    .btn-primary:active { transform: translateY(1px); }
-
-    .btn-primary.btn-lg {
-      width: 100%;
-      padding: 11px 16px;
-      font-size: 14px;
-    }
+    .btn-primary:hover:not(:disabled) { opacity: 0.92; }
+    .btn-primary:active:not(:disabled) { transform: translateY(1px); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary.btn-lg { width: 100%; padding: 11px 16px; font-size: 14px; }
 
     .btn-secondary {
       background-color: var(--secondary);
@@ -309,10 +210,8 @@
       cursor: pointer;
       transition: background-color 150ms ease;
     }
-
-    .btn-secondary:hover {
-      background-color: color-mix(in srgb, var(--foreground) 7%, var(--secondary));
-    }
+    .btn-secondary:hover:not(:disabled) { background-color: color-mix(in srgb, var(--foreground) 7%, var(--secondary)); }
+    .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .chip {
       border: 1px solid var(--border);
@@ -326,13 +225,9 @@
       align-items: center;
       gap: 5px;
       transition: all 140ms ease;
+      flex-shrink: 0;
     }
-
-    .chip:hover {
-      color: var(--foreground);
-      border-color: color-mix(in srgb, var(--foreground) 25%, var(--border));
-    }
-
+    .chip:hover { color: var(--foreground); border-color: color-mix(in srgb, var(--foreground) 25%, var(--border)); }
     .chip-active {
       background-color: color-mix(in srgb, var(--primary) 14%, var(--content));
       color: var(--primary);
@@ -340,25 +235,17 @@
       font-weight: 500;
     }
 
-    .badge {
-      font-size: 12px;
-      padding: 2px 8px;
-      border-radius: 6px;
-      border: 1px solid transparent;
-    }
-
+    .badge { font-size: 12px; padding: 2px 8px; border-radius: 6px; border: 1px solid transparent; }
     .tint-primary {
       background-color: color-mix(in srgb, var(--primary) 13%, transparent);
       color: var(--primary);
       border-color: color-mix(in srgb, var(--primary) 28%, transparent);
     }
-
     .tint-success {
       background-color: color-mix(in srgb, var(--success) 13%, transparent);
       color: var(--success);
       border-color: color-mix(in srgb, var(--success) 28%, transparent);
     }
-
     .tint-warning {
       background-color: color-mix(in srgb, var(--warning) 13%, transparent);
       color: var(--warning);
@@ -374,7 +261,6 @@
       border: 1px solid var(--border);
       background-color: color-mix(in srgb, var(--foreground) 4%, transparent);
     }
-
     .pill-tab {
       border: 1px solid transparent;
       background: transparent;
@@ -385,7 +271,6 @@
       font-weight: 500;
       cursor: pointer;
     }
-
     .pill-tab.active {
       background-color: var(--card);
       color: var(--foreground);
@@ -413,6 +298,17 @@
       gap: 10px;
     }
 
+    .saved-status-bar {
+      padding: 8px 20px;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
     .meta-strip {
       padding: 10px 20px;
       border-bottom: 1px solid var(--card-border);
@@ -424,12 +320,7 @@
       gap: 10px;
     }
 
-    .output-body {
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .output-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
 
     .prompt-preview {
       background-color: var(--content);
@@ -442,7 +333,6 @@
       word-break: break-word;
       overflow-x: auto;
     }
-
     .prompt-heading { color: var(--primary); font-weight: 600; }
     .prompt-xml-tag {
       color: var(--link);
@@ -468,15 +358,7 @@
     }
 
     /* Empty State */
-    .empty-state {
-      padding: 40px 24px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-    }
-
+    .empty-state { padding: 40px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; }
     .empty-icon {
       width: 48px;
       height: 48px;
@@ -488,114 +370,42 @@
       align-items: center;
       justify-content: center;
     }
-
-    .empty-cards {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      max-width: 520px;
-      width: 100%;
-      text-align: left;
-    }
-
-    .empty-card {
-      padding: 12px;
-      border-radius: 9px;
-      border: 1px solid var(--card-border);
-      background-color: color-mix(in srgb, var(--foreground) 3%, transparent);
-    }
-
+    .empty-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 540px; width: 100%; text-align: left; }
+    .empty-card { padding: 12px; border-radius: 9px; border: 1px solid var(--card-border); background-color: color-mix(in srgb, var(--foreground) 3%, transparent); }
     .empty-card h3 { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; }
     .empty-card p { margin: 0; font-size: 12px; color: var(--muted-foreground); }
 
-    /* Compare View */
-    .compare-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
+    /* Compare */
+    .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .compare-box { border-radius: 10px; border: 1px solid var(--border); background-color: var(--content); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .compare-box-header { padding-bottom: 8px; border-bottom: 1px solid var(--card-border); display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; }
+    .compare-content { font-size: 12.5px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; max-height: 380px; overflow-y: auto; }
 
-    .compare-box {
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background-color: var(--content);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    /* Diagnostics */
+    .diagnostics { padding: 14px 20px; border-top: 1px solid var(--card-border); display: flex; flex-direction: column; gap: 10px; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .metric-card { padding: 10px; border-radius: 8px; border: 1px solid var(--card-border); background-color: color-mix(in srgb, var(--foreground) 3%, transparent); display: flex; flex-direction: column; gap: 6px; }
+    .progress-track { height: 6px; width: 100%; border-radius: 999px; background-color: color-mix(in srgb, var(--foreground) 10%, transparent); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; background-color: var(--primary); }
 
-    .compare-box-header {
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--card-border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 600;
-    }
+    /* Modals & Drawer */
+    .overlay-root { position: fixed; inset: 0; z-index: 40; }
+    .modal-root { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .drawer-backdrop { position: absolute; inset: 0; background-color: rgba(0, 0, 0, 0.38); backdrop-filter: blur(3px); }
 
-    .compare-content {
-      font-size: 12.5px;
-      line-height: 1.65;
-      white-space: pre-wrap;
-      word-break: break-word;
-      max-height: 380px;
-      overflow-y: auto;
-    }
-
-    /* Diagnostics Footer */
-    .diagnostics {
-      padding: 14px 20px;
-      border-top: 1px solid var(--card-border);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .metric-card {
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid var(--card-border);
-      background-color: color-mix(in srgb, var(--foreground) 3%, transparent);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .progress-track {
-      height: 6px;
+    .modal-card {
+      position: relative;
       width: 100%;
-      border-radius: 999px;
-      background-color: color-mix(in srgb, var(--foreground) 10%, transparent);
+      max-width: 460px;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
       overflow: hidden;
     }
-
-    .progress-fill {
-      height: 100%;
-      border-radius: 999px;
-      background-color: var(--primary);
-    }
-
-    /* Drawer */
-    .drawer-root {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-    }
-
-    .drawer-backdrop {
-      position: absolute;
-      inset: 0;
-      background-color: rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(3px);
-    }
+    .modal-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-footer { padding: 12px 18px; border-top: 1px solid var(--card-border); background-color: color-mix(in srgb, var(--foreground) 3%, transparent); display: flex; justify-content: flex-end; gap: 8px; }
 
     .drawer-panel {
       position: absolute;
@@ -603,41 +413,19 @@
       right: 0;
       bottom: 0;
       width: 100%;
-      max-width: 420px;
+      max-width: 500px;
       background-color: var(--card);
       border-left: 1px solid var(--border);
       box-shadow: var(--shadow-lg);
       display: flex;
       flex-direction: column;
     }
+    .drawer-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .drawer-controls { padding: 12px 16px; border-bottom: 1px solid var(--card-border); display: flex; flex-direction: column; gap: 10px; }
+    .drawer-list { flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
 
-    .drawer-header {
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .drawer-controls {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--card-border);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .drawer-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .history-item {
-      padding: 12px;
+    .saved-card {
+      padding: 13px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background-color: var(--content);
@@ -645,25 +433,30 @@
       flex-direction: column;
       gap: 8px;
     }
+    .saved-card-title { margin: 0; font-size: 13.5px; font-weight: 600; word-break: break-word; }
+    .tag-pill { font-size: 11.5px; padding: 2px 6px; border-radius: 5px; background-color: color-mix(in srgb, var(--foreground) 6%, transparent); color: var(--muted-foreground); }
+    .note-box { font-size: 12px; padding: 6px 8px; border-radius: 6px; background-color: color-mix(in srgb, var(--foreground) 4%, transparent); }
 
-    .text-btn {
-      background: none;
-      border: none;
-      padding: 0;
-      font-size: 12px;
-      color: var(--muted-foreground);
-      cursor: pointer;
+    .gh-sync-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--content);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
+
+    .text-btn { background: none; border: none; padding: 0; font-size: 12px; color: var(--muted-foreground); cursor: pointer; }
     .text-btn:hover { color: var(--foreground); }
     .text-btn.danger:hover { color: var(--error); }
 
-    /* Toast */
     .toast {
       position: fixed;
       bottom: 22px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 50;
+      z-index: 60;
       padding: 8px 16px;
       border-radius: 8px;
       font-size: 12.5px;
@@ -687,9 +480,9 @@
     @media (max-width: 640px) {
       .header-inner, .main { padding: 12px 14px; }
       .brand p, .kbd { display: none; }
-      .empty-cards, .compare-grid { grid-template-columns: 1fr; }
+      .empty-cards, .compare-grid, .select-grid { grid-template-columns: 1fr; }
       .mobile-toggle-wrap { display: block; }
-      .advanced-collapsed { display: none; }
+      .advanced-collapsed { display: none !important; }
     }
   </style>
 </head>
@@ -704,16 +497,20 @@
         </div>
         <div>
           <h1>提示词增强工坊</h1>
-          <p>输入想法与目的，自动构建高执行力的结构化提示词</p>
+          <p>输入想法与目的，生成高执行力提示词并分类存储管理</p>
         </div>
       </div>
 
       <div class="header-actions">
-        <button id="themeBtn" type="button" class="btn-secondary" title="切换浅色/深色主题">切换主题</button>
+        <button id="libraryBtn" type="button" class="btn-secondary">
+          <span>提示词库</span>
+          <span id="savedCount" class="badge tint-primary" style="padding: 1px 6px;">0</span>
+        </button>
         <button id="historyBtn" type="button" class="btn-secondary">
           <span>历史</span>
           <span id="historyCount">0</span>
         </button>
+        <button id="themeBtn" type="button" class="btn-secondary" title="切换浅色/深色主题">主题</button>
         <button id="resetBtn" type="button" class="btn-secondary">清空</button>
       </div>
     </div>
@@ -856,7 +653,7 @@
           </div>
           <div class="flex-wrap-gap">
             <button id="toggleEditModeBtn" type="button" class="btn-secondary hidden">编辑微调</button>
-            <button id="favCurrentBtn" type="button" class="btn-secondary hidden">☆ 收藏</button>
+            <button id="saveToLibraryBtn" type="button" class="btn-secondary hidden"><span id="saveToLibraryText">存入库</span></button>
             <button id="exportBtn" type="button" class="btn-secondary hidden">导出 .md</button>
             <button id="copyBtn" type="button" class="btn-primary hidden">
               <span id="copyBtnText">复制提示词</span>
@@ -873,10 +670,10 @@
               <line x1="8" y1="17" x2="13" y2="17"></line>
             </svg>
           </div>
-          <div style="max-width: 440px;">
-            <h2 style="margin: 0 0 6px; font-size: 16px; font-weight: 600;">准备好升级你的提示词了吗？</h2>
+          <div style="max-width: 450px;">
+            <h2 style="margin: 0 0 6px; font-size: 16px; font-weight: 600;">准备好升级并沉淀你的提示词了吗？</h2>
             <p class="label-muted" style="margin: 0; font-size: 13px; line-height: 1.65;">
-              在左侧输入你的<strong>原始想法</strong>与<strong>预期目的</strong>，系统会自动补全专家角色、任务拆解、思维链与防幻觉约束，生成可直接粘贴给任意大模型的增强提示词。
+              在左侧输入你的<strong>原始想法</strong>与<strong>预期目的</strong>，系统会自动生成增强型提示词，支持分类标签存储、JSON / Markdown 备份及一键同步至 GitHub 仓库。
             </p>
           </div>
           <div class="empty-cards">
@@ -889,16 +686,25 @@
               <p>支持 CRISPE、XML、CO-STAR、RTF、CoT 随时切换</p>
             </div>
             <div class="empty-card">
-              <h3>3. 质量诊断对比</h3>
-              <p>直观量化增强前后的五维结构评分提升</p>
+              <h3>3. 持久化提示词库</h3>
+              <p>支持本地长期存储、导入导出备份与 GitHub 仓库直存</p>
             </div>
           </div>
-          <button id="trySampleBtn" type="button" class="btn-secondary" style="padding: 8px 16px;">
-            加载示例并立即生成 →
-          </button>
+          <div class="flex-wrap-gap" style="justify-content: center;">
+            <button id="trySampleBtn" type="button" class="btn-secondary" style="padding: 8px 16px;">加载示例并立即生成 →</button>
+            <button id="openSavedEmptyBtn" type="button" class="btn-secondary hidden" style="padding: 8px 16px;">打开提示词库</button>
+          </div>
         </div>
 
         <div id="outputContent" class="hidden">
+          <div id="savedStatusBar" class="saved-status-bar tint-success hidden">
+            <div>
+              <strong>✓ 已存入提示词库</strong>
+              <span id="savedStatusTitle" style="margin-left: 6px;"></span>
+            </div>
+            <button id="editSavedMetaBtn" type="button" class="text-btn" style="color: inherit; text-decoration: underline;">修改标题/标签</button>
+          </div>
+
           <div class="meta-strip">
             <div id="enhancementBadges" class="flex-wrap-gap"></div>
             <div class="flex-wrap-gap">
@@ -947,25 +753,101 @@
     </div>
   </main>
 
-  <!-- History Drawer -->
-  <div id="historyModal" class="drawer-root hidden" role="dialog" aria-modal="true" aria-label="历史与收藏">
-    <div id="historyBackdrop" class="drawer-backdrop"></div>
+  <!-- Save / Edit Metadata Modal -->
+  <div id="saveModal" class="modal-root hidden" role="dialog" aria-modal="true" aria-label="保存增强提示词">
+    <div id="saveModalBackdrop" class="drawer-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <strong id="saveModalTitle" style="font-size: 14px;">保存到提示词库</strong>
+        <button id="closeSaveModalBtn" type="button" class="btn-secondary">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label for="saveTitleInput" class="label-muted" style="font-weight: 500; color: var(--foreground);">提示词标题 <span class="required">*</span></label>
+          <input id="saveTitleInput" type="text" class="field-input" placeholder="例如：小红书职场干货 · 去AI味模板" />
+        </div>
+        <div class="select-grid">
+          <div class="field-group">
+            <label for="saveCategoryInput" class="label-muted" style="font-weight: 500; color: var(--foreground);">归档分类</label>
+            <input id="saveCategoryInput" list="saveCategoryDatalist" type="text" class="field-input" placeholder="选择或输入新分类" />
+            <datalist id="saveCategoryDatalist"></datalist>
+          </div>
+          <div class="field-group">
+            <label for="saveTagsInput" class="label-muted" style="font-weight: 500; color: var(--foreground);">标签（逗号分隔）</label>
+            <input id="saveTagsInput" type="text" class="field-input" placeholder="CO-STAR, 小红书, 职场" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="saveNoteInput" class="label-muted" style="font-weight: 500; color: var(--foreground);">备注说明（可选）</label>
+          <textarea id="saveNoteInput" rows="2" class="field-input" style="resize: none;" placeholder="记录适用模型、使用技巧或迭代说明..."></textarea>
+        </div>
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer;">
+          <input id="saveFavCheck" type="checkbox" />
+          <span>同时标记为 ★ 常用收藏</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button id="saveAsNewBtn" type="button" class="btn-secondary hidden">另存为新条目</button>
+        <button id="confirmSaveBtn" type="button" class="btn-primary">确认保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Storage Library & History Drawer -->
+  <div id="libraryModal" class="overlay-root hidden" role="dialog" aria-modal="true" aria-label="提示词库与历史记录">
+    <div id="libraryBackdrop" class="drawer-backdrop"></div>
     <aside class="drawer-panel">
       <div class="drawer-header">
-        <strong style="font-size: 14px;">历史与收藏</strong>
-        <button id="closeHistoryBtn" type="button" class="btn-secondary">关闭</button>
+        <div class="pill-group">
+          <button id="drawerTabSaved" type="button" class="pill-tab active">提示词库 <span id="drawerSavedBadge">0</span></button>
+          <button id="drawerTabHistory" type="button" class="pill-tab">生成历史 <span id="drawerHistoryBadge">0</span></button>
+        </div>
+        <button id="closeLibraryBtn" type="button" class="btn-secondary">关闭</button>
       </div>
-      <div class="drawer-controls">
-        <div class="row-between">
+
+      <!-- Saved Controls -->
+      <div id="savedPanelControls" class="drawer-controls">
+        <input id="savedSearch" type="search" class="field-input" placeholder="搜索标题、分类、标签、想法或提示词内容..." />
+        <div id="savedCategoryBar" class="presets-strip"></div>
+        <div class="row-between" style="flex-wrap: wrap;">
+          <span id="storageStatsText" class="label-muted"></span>
           <div class="flex-wrap-gap">
-            <button id="filterAllBtn" type="button" class="chip chip-active">全部</button>
-            <button id="filterFavBtn" type="button" class="chip">仅看收藏</button>
+            <button id="importJsonBtn" type="button" class="btn-secondary">导入 JSON</button>
+            <input id="importJsonFile" type="file" accept=".json,application/json" class="hidden" />
+            <button id="exportJsonBtn" type="button" class="btn-secondary">备份 JSON</button>
+            <button id="exportAllMdBtn" type="button" class="btn-secondary">汇总 .md</button>
+            <button id="toggleGhSyncBtn" type="button" class="btn-secondary" title="配置后可直接把已保存提示词提交到 GitHub 仓库">GitHub 直存</button>
           </div>
-          <button id="clearHistoryBtn" type="button" class="text-btn danger">清空未收藏</button>
+        </div>
+
+        <!-- Optional GitHub Sync Config (local browser only) -->
+        <div id="ghSyncBox" class="gh-sync-box hidden">
+          <div class="row-between">
+            <strong style="font-size: 12px;">GitHub 仓库直存配置（仅存于本地浏览器）</strong>
+            <button id="closeGhSyncBtn" type="button" class="text-btn">收起</button>
+          </div>
+          <div class="select-grid">
+            <input id="ghRepoInput" type="text" class="field-input" placeholder="owner/repo，如 zhangjiandong724/-" />
+            <input id="ghFolderInput" type="text" class="field-input" placeholder="存放目录，如 prompts" />
+          </div>
+          <input id="ghTokenInput" type="password" class="field-input" placeholder="GitHub Personal Access Token（需 Contents 写权限）" />
+          <div class="row-between">
+            <span class="label-muted">配置后，每条已存提示词卡片将出现「推送到 GitHub」按钮</span>
+            <button id="saveGhConfigBtn" type="button" class="btn-primary" style="padding: 5px 12px;">保存配置</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- History Controls -->
+      <div id="historyPanelControls" class="drawer-controls hidden">
+        <div class="row-between">
+          <span class="label-muted">最近自动记录的生成历史（最多 40 条）</span>
+          <button id="clearHistoryBtn" type="button" class="text-btn danger">清空历史</button>
         </div>
         <input id="historySearch" type="search" class="field-input" placeholder="搜索历史想法、目的或框架..." />
       </div>
-      <div id="historyList" class="drawer-list"></div>
+
+      <div id="drawerList" class="drawer-list"></div>
     </aside>
   </div>
 
@@ -973,36 +855,60 @@
 
   <script>
     (() => {
-      const STORAGE_KEY = 'prompt_studio_history_v1';
+      const HISTORY_KEY = 'prompt_studio_history_v1';
+      const SAVED_KEY = 'prompt_studio_saved_v1';
       const THEME_KEY = 'prompt_studio_theme_v1';
-      let memoryStore = [];
+      const GH_CONFIG_KEY = 'prompt_studio_gh_config_v1';
+      let memoryHistory = [];
+      let memorySaved = [];
+      let storageMode = 'local';
 
       function initTheme() {
         try {
           const saved = localStorage.getItem(THEME_KEY);
-          if (saved === 'light' || saved === 'dark') {
-            document.documentElement.setAttribute('data-theme', saved);
-          }
+          if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
         } catch {}
       }
       initTheme();
 
-      function loadHistory() {
+      function readStore(key, fallback) {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(key);
           if (!raw) return [];
           const parsed = JSON.parse(raw);
           return Array.isArray(parsed) ? parsed : [];
         } catch {
-          return memoryStore;
+          storageMode = 'memory';
+          return fallback;
         }
       }
 
-      function saveHistory(items) {
-        memoryStore = items;
+      function writeStore(key, items, maxCount) {
+        const sliced = maxCount ? items.slice(0, maxCount) : items;
+        if (key === HISTORY_KEY) memoryHistory = sliced;
+        if (key === SAVED_KEY) memorySaved = sliced;
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 40)));
-        } catch {}
+          localStorage.setItem(key, JSON.stringify(sliced));
+          storageMode = 'local';
+          return true;
+        } catch {
+          storageMode = 'memory';
+          return false;
+        }
+      }
+
+      function loadGhConfig() {
+        try {
+          const raw = localStorage.getItem(GH_CONFIG_KEY);
+          if (!raw) return { repo: 'zhangjiandong724/-', folder: 'prompts', token: '' };
+          return { repo: 'zhangjiandong724/-', folder: 'prompts', token: '', ...JSON.parse(raw) };
+        } catch {
+          return { repo: 'zhangjiandong724/-', folder: 'prompts', token: '' };
+        }
+      }
+
+      function saveGhConfig(cfg) {
+        try { localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg)); } catch {}
       }
 
       const PRESETS = [
@@ -1477,13 +1383,22 @@
         modules: { cot: true, clarify: false, selfCheck: true, fewShot: false },
         activeTab: 'result',
         isEditing: false,
-        historyFilter: 'all',
+        drawerTab: 'saved',
+        savedCategoryFilter: 'ALL',
         currentResult: null,
-        history: loadHistory()
+        editingSavedTarget: null,
+        savedPrompts: readStore(SAVED_KEY, memorySaved),
+        history: readStore(HISTORY_KEY, memoryHistory),
+        ghConfig: loadGhConfig()
       };
 
       const el = {
         themeBtn: document.getElementById('themeBtn'),
+        libraryBtn: document.getElementById('libraryBtn'),
+        savedCount: document.getElementById('savedCount'),
+        historyBtn: document.getElementById('historyBtn'),
+        historyCount: document.getElementById('historyCount'),
+        resetBtn: document.getElementById('resetBtn'),
         presetsStrip: document.getElementById('presetsStrip'),
         detectedDomainBadge: document.getElementById('detectedDomainBadge'),
         ideaInput: document.getElementById('ideaInput'),
@@ -1501,17 +1416,23 @@
         langSelect: document.getElementById('langSelect'),
         moduleToggles: document.getElementById('moduleToggles'),
         generateBtn: document.getElementById('generateBtn'),
-        resetBtn: document.getElementById('resetBtn'),
         trySampleBtn: document.getElementById('trySampleBtn'),
+        openSavedEmptyBtn: document.getElementById('openSavedEmptyBtn'),
+
         tabResult: document.getElementById('tabResult'),
         tabCompare: document.getElementById('tabCompare'),
         toggleEditModeBtn: document.getElementById('toggleEditModeBtn'),
-        favCurrentBtn: document.getElementById('favCurrentBtn'),
+        saveToLibraryBtn: document.getElementById('saveToLibraryBtn'),
+        saveToLibraryText: document.getElementById('saveToLibraryText'),
         exportBtn: document.getElementById('exportBtn'),
         copyBtn: document.getElementById('copyBtn'),
         copyBtnText: document.getElementById('copyBtnText'),
+
         emptyState: document.getElementById('emptyState'),
         outputContent: document.getElementById('outputContent'),
+        savedStatusBar: document.getElementById('savedStatusBar'),
+        savedStatusTitle: document.getElementById('savedStatusTitle'),
+        editSavedMetaBtn: document.getElementById('editSavedMetaBtn'),
         enhancementBadges: document.getElementById('enhancementBadges'),
         tokenStats: document.getElementById('tokenStats'),
         scoreSummaryBadge: document.getElementById('scoreSummaryBadge'),
@@ -1526,16 +1447,46 @@
         beforeScoreTag: document.getElementById('beforeScoreTag'),
         afterScoreTag: document.getElementById('afterScoreTag'),
         metricsGrid: document.getElementById('metricsGrid'),
-        historyBtn: document.getElementById('historyBtn'),
-        historyCount: document.getElementById('historyCount'),
-        historyModal: document.getElementById('historyModal'),
-        historyBackdrop: document.getElementById('historyBackdrop'),
-        closeHistoryBtn: document.getElementById('closeHistoryBtn'),
-        filterAllBtn: document.getElementById('filterAllBtn'),
-        filterFavBtn: document.getElementById('filterFavBtn'),
+
+        saveModal: document.getElementById('saveModal'),
+        saveModalBackdrop: document.getElementById('saveModalBackdrop'),
+        saveModalTitle: document.getElementById('saveModalTitle'),
+        closeSaveModalBtn: document.getElementById('closeSaveModalBtn'),
+        saveTitleInput: document.getElementById('saveTitleInput'),
+        saveCategoryInput: document.getElementById('saveCategoryInput'),
+        saveCategoryDatalist: document.getElementById('saveCategoryDatalist'),
+        saveTagsInput: document.getElementById('saveTagsInput'),
+        saveNoteInput: document.getElementById('saveNoteInput'),
+        saveFavCheck: document.getElementById('saveFavCheck'),
+        saveAsNewBtn: document.getElementById('saveAsNewBtn'),
+        confirmSaveBtn: document.getElementById('confirmSaveBtn'),
+
+        libraryModal: document.getElementById('libraryModal'),
+        libraryBackdrop: document.getElementById('libraryBackdrop'),
+        closeLibraryBtn: document.getElementById('closeLibraryBtn'),
+        drawerTabSaved: document.getElementById('drawerTabSaved'),
+        drawerTabHistory: document.getElementById('drawerTabHistory'),
+        drawerSavedBadge: document.getElementById('drawerSavedBadge'),
+        drawerHistoryBadge: document.getElementById('drawerHistoryBadge'),
+        savedPanelControls: document.getElementById('savedPanelControls'),
+        historyPanelControls: document.getElementById('historyPanelControls'),
+        savedSearch: document.getElementById('savedSearch'),
+        savedCategoryBar: document.getElementById('savedCategoryBar'),
+        storageStatsText: document.getElementById('storageStatsText'),
+        importJsonBtn: document.getElementById('importJsonBtn'),
+        importJsonFile: document.getElementById('importJsonFile'),
+        exportJsonBtn: document.getElementById('exportJsonBtn'),
+        exportAllMdBtn: document.getElementById('exportAllMdBtn'),
+        toggleGhSyncBtn: document.getElementById('toggleGhSyncBtn'),
+        ghSyncBox: document.getElementById('ghSyncBox'),
+        closeGhSyncBtn: document.getElementById('closeGhSyncBtn'),
+        ghRepoInput: document.getElementById('ghRepoInput'),
+        ghFolderInput: document.getElementById('ghFolderInput'),
+        ghTokenInput: document.getElementById('ghTokenInput'),
+        saveGhConfigBtn: document.getElementById('saveGhConfigBtn'),
         clearHistoryBtn: document.getElementById('clearHistoryBtn'),
         historySearch: document.getElementById('historySearch'),
-        historyList: document.getElementById('historyList'),
+        drawerList: document.getElementById('drawerList'),
         toast: document.getElementById('toast')
       };
 
@@ -1544,26 +1495,22 @@
         el.toast.textContent = msg;
         el.toast.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2100);
+        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2300);
       }
 
       function detectDomainAndSub(idea, purpose, manualDomain) {
         const combined = `${idea} ${purpose}`.toLowerCase();
         let domainKey = manualDomain;
         if (!domainKey || domainKey === 'auto') {
-          let bestKey = 'general';
-          let bestScore = 0;
+          let bestKey = 'general', bestScore = 0;
           for (const [key, cfg] of Object.entries(DOMAIN_CONFIG)) {
             if (key === 'general') continue;
             let score = 0;
-            for (const kw of cfg.keywords) {
-              if (combined.includes(kw.toLowerCase())) score += kw.length >= 2 ? 2 : 1;
-            }
+            for (const kw of cfg.keywords) if (combined.includes(kw.toLowerCase())) score += kw.length >= 2 ? 2 : 1;
             if (score > bestScore) { bestScore = score; bestKey = key; }
           }
           domainKey = bestScore > 0 ? bestKey : 'general';
         }
-
         const cfg = DOMAIN_CONFIG[domainKey] || DOMAIN_CONFIG.general;
         let subIntent = null;
         if (cfg.subIntents && cfg.subIntents.length) {
@@ -1580,9 +1527,7 @@
 
       function inferAudienceAndConstraints(idea, purpose) {
         const text = `${idea} ${purpose}`;
-        const extractedConstraintsZh = [];
-        const extractedConstraintsEn = [];
-
+        const extractedConstraintsZh = [], extractedConstraintsEn = [];
         if (/不要.*ai味|去.*ai味|接地气|真诚|口语/i.test(text)) {
           extractedConstraintsZh.push('严格规避机械式 AI 腔与空洞连接词，保持自然、真实、有温度的人类口吻');
           extractedConstraintsEn.push('Eliminate robotic AI phrasing; maintain a natural, authentic human voice');
@@ -1603,10 +1548,10 @@
           extractedConstraintsZh.push('强化开篇钩子与可带走的实用价值，提升读者的收藏与转发意愿');
           extractedConstraintsEn.push('Optimize the opening hook and practical takeaway value to maximize saves and shares');
         }
-        const wordLimitMatch = text.match(/(\d{2,4})\s*(字|词|words)/i);
-        if (wordLimitMatch) {
-          extractedConstraintsZh.push(`篇幅严格控制在约 ${wordLimitMatch[1]} ${wordLimitMatch[2]} 左右`);
-          extractedConstraintsEn.push(`Keep length strictly around ${wordLimitMatch[1]} ${wordLimitMatch[2]}`);
+        const m = text.match(/(\d{2,4})\s*(字|词|words)/i);
+        if (m) {
+          extractedConstraintsZh.push(`篇幅严格控制在约 ${m[1]} ${m[2]} 左右`);
+          extractedConstraintsEn.push(`Keep length strictly around ${m[1]} ${m[2]}`);
         }
         return { extractedConstraintsZh, extractedConstraintsEn };
       }
@@ -1675,26 +1620,15 @@
         const constraintLimit = depth === 'concise' ? 2 : depth === 'deep' ? 5 : 3;
         const constraints = [...new Set(mergedConstraints)].slice(0, constraintLimit);
 
-        const purposeClauseZh = purpose
-          ? `围绕核心目的「${purpose}」展开，所有内容都必须直接服务于该目标的达成。`
-          : `确保最终产出逻辑严密、可直接落地使用，并显著优于泛泛而谈的常规回答。`;
-        const purposeClauseEn = purpose
-          ? `Every decision and section must directly serve this objective: "${purpose}".`
-          : `Deliver a clear, rigorous, immediately usable result that goes far beyond a generic surface-level answer.`;
+        const purposeClauseZh = purpose ? `围绕核心目的「${purpose}」展开，所有内容都必须直接服务于该目标的达成。` : `确保最终产出逻辑严密、可直接落地使用，并显著优于泛泛而谈的常规回答。`;
+        const purposeClauseEn = purpose ? `Every decision and section must directly serve this objective: "${purpose}".` : `Deliver a clear, rigorous, immediately usable result that goes far beyond a generic surface-level answer.`;
 
-        const cotTextZh = isBilingual
-          ? 'Think step-by-step internally before finalizing:先梳理隐含约束、关键取舍与逻辑主线，再呈现精炼的最终结果。'
-          : '在正式输出前，请先进行分步推理：拆解核心要素、识别潜在盲区与权衡取舍，确保逻辑闭环后再呈现最终答案。';
+        const cotTextZh = isBilingual ? 'Think step-by-step internally before finalizing:先梳理隐含约束、关键取舍与逻辑主线，再呈现精炼的最终结果。' : '在正式输出前，请先进行分步推理：拆解核心要素、识别潜在盲区与权衡取舍，确保逻辑闭环后再呈现最终答案。';
         const cotTextEn = 'Think step-by-step before generating the final answer: break down key requirements, evaluate trade-offs, and verify logical consistency.';
-
         const clarifyTextZh = '如发现完成该任务缺少至关重要的前提信息（例如具体受众、预算、技术环境或篇幅限制），请先提出不超过 3 个精准的澄清问题，待我补充后再生成完整方案；若信息已足够，则直接开始执行。';
         const clarifyTextEn = 'If critical context is missing to deliver a high-accuracy result, ask at most 3 targeted clarifying questions first before producing the full output; otherwise proceed directly.';
-
-        const selfCheckTextZh = isBilingual
-          ? 'Self-Verification: 输出前请逐项自检——(1) 是否紧扣预期目的；(2) 是否消除了空洞套话与编造信息；(3) 结构与细节是否可直接复用，若有不足请自我修正后再输出。'
-          : '输出前请进行一次内部自检：① 是否完整回应了原始想法并紧扣预期目的；② 是否存在空泛套话、逻辑跳跃或未经标注的臆测；③ 输出是否可直接拿来使用。确认达标后再呈现最终结果。';
+        const selfCheckTextZh = isBilingual ? 'Self-Verification: 输出前请逐项自检——(1) 是否紧扣预期目的；(2) 是否消除了空洞套话与编造信息；(3) 结构与细节是否可直接复用，若有不足请自我修正后再输出。' : '输出前请进行一次内部自检：① 是否完整回应了原始想法并紧扣预期目的；② 是否存在空泛套话、逻辑跳跃或未经标注的臆测；③ 输出是否可直接拿来使用。确认达标后再呈现最终结果。';
         const selfCheckTextEn = 'Before finalizing, self-check your response: (1) Does it directly satisfy the stated objective? (2) Have all fluff and unverified assumptions been removed? (3) Is it immediately usable? Refine any weak parts before outputting.';
-
         const fewShotTextZh = `[可选：粘贴 1 组你喜欢的参考样例以对齐风格]\n- 示例输入：[在此填入简短参考素材]\n- 期望风格：[在此描述或粘贴理想输出片段]`;
         const fewShotTextEn = `[Optional: paste 1 reference example to calibrate style]\n- Sample Input: [Brief reference input]\n- Desired Output Style: [Ideal response excerpt]`;
 
@@ -1789,20 +1723,18 @@
         highlights.push('+结构化格式');
 
         let tip = '';
-        if (!purpose) {
-          tip = '你还没有填写「你的目的」。补充目标受众、期望效果或最不想看到的内容，可以让提示词的精准度再提升 15% 左右。';
-        } else if (idea.length < 15) {
-          tip = '你的「想法」比较简短。如果补充 1–2 个具体背景细节（如适用场景、已有素材或字数要求），模型执行会更贴近预期。';
-        } else if (modules.fewShot || framework === 'cot') {
-          tip = '当前提示词已预留 [参考示例槽]，粘贴 1 段你喜欢的范例替换占位符后，大模型的风格还原度会显著提高。';
-        }
+        if (!purpose) tip = '你还没有填写「你的目的」。补充目标受众、期望效果或最不想看到的内容，可以让提示词精准度再提升 15% 左右。';
+        else if (idea.length < 15) tip = '你的「想法」比较简短。如果补充 1–2 个具体背景细节，模型执行会更贴近预期。';
+        else if (modules.fewShot || framework === 'cot') tip = '当前提示词已预留 [参考示例槽]，粘贴 1 段参考范例替换占位符后，风格还原度会显著提高。';
 
         return {
           id: `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          savedId: null,
           timestamp: Date.now(),
           idea,
           purpose,
           domainKey,
+          category: cfg.label,
           domainLabel: subIntent ? `${cfg.label} · ${subIntent.label}` : cfg.label,
           framework,
           frameworkName: (FRAMEWORKS.find(f => f.id === framework) || FRAMEWORKS[0]).name,
@@ -1811,8 +1743,7 @@
           output,
           highlights,
           diagnostics,
-          tip,
-          favorite: false
+          tip
         };
       }
 
@@ -1823,7 +1754,6 @@
         const hasWorkflowRaw = /步骤|首先|然后|分点|拆解|流程/.test(raw) ? 62 : 22;
         const hasConstraintRaw = /不要|禁止|避免|控制|必须|不超过|拒绝/.test(raw) ? 66 : 24;
         const hasFormatRaw = /表格|清单|json|markdown|格式|标题|分段/i.test(raw) ? 65 : 22;
-
         const depthBonus = opts.depth === 'deep' ? 5 : opts.depth === 'concise' ? -4 : 2;
         const dimensions = [
           { name: '角色清晰', before: hasRoleRaw, after: Math.min(98, 92 + depthBonus) },
@@ -1843,7 +1773,7 @@
       }
 
       function escapeHtml(str) {
-        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
       function renderFormattedPrompt(text) {
@@ -1858,6 +1788,103 @@
         }).join('\n');
       }
 
+      function suggestDefaultTitle(item) {
+        const snippet = (item.idea || '').replace(/\s+/g, ' ').slice(0, 18);
+        return snippet.length < (item.idea || '').length ? `${snippet}…` : snippet || item.domainLabel || '未命名增强提示词';
+      }
+
+      function formatPromptAsMarkdown(item) {
+        return [
+          `# ${item.title || item.domainLabel || '增强提示词'}`,
+          '',
+          `- **分类**：${item.category || item.domainLabel || '未分类'}`,
+          `- **框架**：${item.frameworkName || item.framework}`,
+          item.tags && item.tags.length ? `- **标签**：${item.tags.join(' / ')}` : '',
+          item.note ? `- **备注**：${item.note}` : '',
+          '',
+          `## 原始输入`,
+          `- **想法**：${item.idea}`,
+          `- **目的**：${item.purpose || '（未填写）'}`,
+          '',
+          `## 增强型提示词`,
+          '',
+          '```markdown',
+          item.output,
+          '```',
+          ''
+        ].filter(line => line !== '').join('\n');
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      async function pushSavedPromptToGitHub(item) {
+        const { repo, folder, token } = state.ghConfig;
+        if (!repo || !token) {
+          el.ghSyncBox.classList.remove('hidden');
+          showToast('请先填写 GitHub 仓库与 Token 后保存配置');
+          return;
+        }
+        const safeSlug = (item.title || 'prompt')
+          .toLowerCase()
+          .replace(/[^\w\u4e00-\u9fa5-]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 40) || `prompt-${Date.now()}`;
+        const datePrefix = new Date().toISOString().slice(0, 10);
+        const dir = (folder || 'prompts').replace(/^\/+|\/+$/g, '');
+        const filePath = `${dir}/${datePrefix}-${safeSlug}.md`;
+        const contentMd = formatPromptAsMarkdown(item);
+        const bytes = new TextEncoder().encode(contentMd);
+        let binary = '';
+        bytes.forEach(b => { binary += String.fromCharCode(b); });
+        const base64Content = btoa(binary);
+
+        showToast('正在提交到 GitHub 仓库...');
+        try {
+          const apiBase = `https://api.github.com/repos/${repo}/contents/${encodeURIComponent(filePath).replace(/%2F/g, '/')}`;
+          let existingSha = null;
+          const checkRes = await fetch(apiBase, {
+            headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+          });
+          if (checkRes.ok) {
+            const existing = await checkRes.json();
+            existingSha = existing.sha;
+          }
+          const body = {
+            message: `${existingSha ? 'docs: update' : 'feat: save'} prompt "${item.title}"`,
+            content: base64Content
+          };
+          if (existingSha) body.sha = existingSha;
+
+          const putRes = await fetch(apiBase, {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+          });
+          if (!putRes.ok) {
+            const err = await putRes.json().catch(() => ({}));
+            throw new Error(err.message || `HTTP ${putRes.status}`);
+          }
+          showToast(`已成功同步到 ${repo}/${filePath}`);
+        } catch (err) {
+          showToast(`GitHub 同步失败：${err.message || '请检查仓库名或 Token 权限'}`);
+        }
+      }
+
+      // ---------- UI Renderers ----------
       function renderPresets() {
         el.presetsStrip.innerHTML = PRESETS.map((p, idx) => `<button type="button" data-preset="${idx}" class="chip">${escapeHtml(p.label)}</button>`).join('');
       }
@@ -1872,9 +1899,7 @@
       }
 
       function renderDepthButtons() {
-        document.querySelectorAll('.depth-btn').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.depth === state.depth);
-        });
+        document.querySelectorAll('.depth-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.depth === state.depth));
       }
 
       function renderModules() {
@@ -1914,16 +1939,41 @@
         el.toggleEditModeBtn.textContent = state.isEditing ? '完成编辑' : '编辑微调';
       }
 
+      function updateCountsUI() {
+        el.savedCount.textContent = String(state.savedPrompts.length);
+        el.historyCount.textContent = String(state.history.length);
+        el.drawerSavedBadge.textContent = String(state.savedPrompts.length);
+        el.drawerHistoryBadge.textContent = String(state.history.length);
+        el.openSavedEmptyBtn.classList.toggle('hidden', state.savedPrompts.length === 0);
+        if (state.savedPrompts.length > 0) el.openSavedEmptyBtn.textContent = `打开提示词库（已存 ${state.savedPrompts.length} 条）`;
+      }
+
+      function syncSavedIndicator() {
+        const res = state.currentResult;
+        if (!res) { el.savedStatusBar.classList.add('hidden'); return; }
+        const saved = res.savedId ? state.savedPrompts.find(s => s.id === res.savedId) : null;
+        if (saved) {
+          el.savedStatusBar.classList.remove('hidden');
+          const tagSuffix = saved.tags && saved.tags.length ? ` · ${saved.tags.join(' / ')}` : '';
+          el.savedStatusTitle.textContent = `「${saved.title}」[${saved.category}${tagSuffix}]`;
+          el.saveToLibraryText.textContent = '更新存储';
+        } else {
+          el.savedStatusBar.classList.add('hidden');
+          el.saveToLibraryText.textContent = '存入库';
+        }
+      }
+
       function renderOutput(res) {
         const hasRes = !!res;
         el.emptyState.classList.toggle('hidden', hasRes);
         el.outputContent.classList.toggle('hidden', !hasRes);
         el.toggleEditModeBtn.classList.toggle('hidden', !hasRes);
-        el.favCurrentBtn.classList.toggle('hidden', !hasRes);
+        el.saveToLibraryBtn.classList.toggle('hidden', !hasRes);
         el.exportBtn.classList.toggle('hidden', !hasRes);
         el.copyBtn.classList.toggle('hidden', !hasRes);
         if (!res) return;
 
+        syncSavedIndicator();
         el.enhancementBadges.innerHTML = res.highlights.map(tag => `<span class="badge tint-primary">${escapeHtml(tag)}</span>`).join('');
         el.tokenStats.textContent = `${res.output.length} 字 · ~${estimateTokens(res.output)} tokens`;
         el.scoreSummaryBadge.textContent = `质量 ${res.diagnostics.afterTotal} 分 (+${res.diagnostics.afterTotal - res.diagnostics.beforeTotal})`;
@@ -1932,18 +1982,13 @@
         el.promptEditor.value = res.output;
         syncEditModeUI();
 
-        if (res.tip) {
-          el.userTipText.textContent = res.tip;
-          el.userTipBanner.classList.remove('hidden');
-        } else {
-          el.userTipBanner.classList.add('hidden');
-        }
+        if (res.tip) { el.userTipText.textContent = res.tip; el.userTipBanner.classList.remove('hidden'); }
+        else el.userTipBanner.classList.add('hidden');
 
         el.beforeText.textContent = `【想法】\n${res.idea}${res.purpose ? `\n\n【目的】\n${res.purpose}` : '\n\n【目的】\n（未填写）'}`;
         el.afterText.textContent = res.output;
         el.beforeScoreTag.textContent = `${res.diagnostics.beforeTotal} / 100`;
         el.afterScoreTag.textContent = `${res.diagnostics.afterTotal} / 100`;
-        el.favCurrentBtn.textContent = res.favorite ? '★ 已收藏' : '☆ 收藏';
 
         el.metricsGrid.innerHTML = res.diagnostics.dimensions.map(d => `
           <div class="metric-card">
@@ -1958,27 +2003,184 @@
         renderTabs();
       }
 
-      function renderHistory() {
-        el.historyCount.textContent = String(state.history.length);
-        const query = (el.historySearch.value || '').trim().toLowerCase();
-        const filtered = state.history.filter(item => {
-          if (state.historyFilter === 'fav' && !item.favorite) return false;
-          if (!query) return true;
-          return `${item.idea} ${item.purpose} ${item.domainLabel} ${item.frameworkName}`.toLowerCase().includes(query);
-        });
+      function openSaveModal(sourceItem, existingSaved = null) {
+        if (!sourceItem) return;
+        state.editingSavedTarget = { sourceItem, existingSaved };
+        const existingCats = new Set([
+          ...Object.values(DOMAIN_CONFIG).map(c => c.label),
+          ...state.savedPrompts.map(s => s.category).filter(Boolean)
+        ]);
+        el.saveCategoryDatalist.innerHTML = [...existingCats].map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
 
-        el.filterAllBtn.classList.toggle('chip-active', state.historyFilter === 'all');
-        el.filterFavBtn.classList.toggle('chip-active', state.historyFilter === 'fav');
+        if (existingSaved) {
+          el.saveModalTitle.textContent = '更新已保存的提示词';
+          el.saveTitleInput.value = existingSaved.title;
+          el.saveCategoryInput.value = existingSaved.category || sourceItem.category || '通用深度推理';
+          el.saveTagsInput.value = (existingSaved.tags || []).join(', ');
+          el.saveNoteInput.value = existingSaved.note || '';
+          el.saveFavCheck.checked = !!existingSaved.favorite;
+          el.saveAsNewBtn.classList.remove('hidden');
+          el.confirmSaveBtn.textContent = '更新原条目';
+        } else {
+          el.saveModalTitle.textContent = '保存到提示词库';
+          el.saveTitleInput.value = suggestDefaultTitle(sourceItem);
+          el.saveCategoryInput.value = sourceItem.category || '通用深度推理';
+          const defaultTags = [sourceItem.frameworkName.split(' ')[0], (sourceItem.domainLabel || '').split('·').pop().trim()].filter(Boolean);
+          el.saveTagsInput.value = [...new Set(defaultTags)].join(', ');
+          el.saveNoteInput.value = '';
+          el.saveFavCheck.checked = false;
+          el.saveAsNewBtn.classList.add('hidden');
+          el.confirmSaveBtn.textContent = '确认保存';
+        }
+        el.saveModal.classList.remove('hidden');
+        setTimeout(() => el.saveTitleInput.focus(), 40);
+      }
 
-        if (!filtered.length) {
-          el.historyList.innerHTML = `<div class="label-muted" style="text-align:center; padding: 48px 0;">${state.historyFilter === 'fav' ? '还没有收藏的提示词' : '暂无历史记录，生成后会自动保存在本地'}</div>`;
+      function closeSaveModal() {
+        el.saveModal.classList.add('hidden');
+        state.editingSavedTarget = null;
+      }
+
+      function commitSave(forceNew = false) {
+        const target = state.editingSavedTarget;
+        if (!target) return;
+        const title = el.saveTitleInput.value.trim();
+        if (!title) { el.saveTitleInput.focus(); showToast('请填写提示词标题'); return; }
+        const category = el.saveCategoryInput.value.trim() || '未分类';
+        const tags = el.saveTagsInput.value.split(/[,，、\s]+/).map(t => t.trim()).filter(Boolean).slice(0, 8);
+        const note = el.saveNoteInput.value.trim();
+        const favorite = el.saveFavCheck.checked;
+        const src = target.sourceItem;
+        const now = Date.now();
+
+        if (!forceNew && target.existingSaved) {
+          const idx = state.savedPrompts.findIndex(s => s.id === target.existingSaved.id);
+          if (idx !== -1) {
+            state.savedPrompts[idx] = {
+              ...state.savedPrompts[idx],
+              title, category, tags, note, favorite,
+              idea: src.idea, purpose: src.purpose, output: src.output,
+              framework: src.framework, frameworkName: src.frameworkName,
+              domainKey: src.domainKey, domainLabel: src.domainLabel,
+              depth: src.depth, lang: src.lang, diagnostics: src.diagnostics, highlights: src.highlights,
+              updatedAt: now
+            };
+          }
+          writeStore(SAVED_KEY, state.savedPrompts);
+          if (state.currentResult && state.currentResult.savedId === target.existingSaved.id) syncSavedIndicator();
+          updateCountsUI();
+          renderDrawer();
+          closeSaveModal();
+          showToast(`已更新「${title}」`);
           return;
         }
 
-        el.historyList.innerHTML = filtered.map(item => {
+        const newRecord = {
+          id: `saved_${now}_${Math.random().toString(36).slice(2, 6)}`,
+          title, category, tags, note, favorite,
+          createdAt: now, updatedAt: now,
+          idea: src.idea, purpose: src.purpose, output: src.output,
+          framework: src.framework, frameworkName: src.frameworkName,
+          domainKey: src.domainKey, domainLabel: src.domainLabel,
+          depth: src.depth, lang: src.lang, diagnostics: src.diagnostics, highlights: src.highlights
+        };
+        state.savedPrompts.unshift(newRecord);
+        writeStore(SAVED_KEY, state.savedPrompts);
+        if (state.currentResult && state.currentResult.id === src.id) {
+          state.currentResult.savedId = newRecord.id;
+          syncSavedIndicator();
+        }
+        updateCountsUI();
+        renderDrawer();
+        closeSaveModal();
+        showToast(`已存入提示词库：${title}`);
+      }
+
+      function renderDrawer() {
+        updateCountsUI();
+        const isSavedTab = state.drawerTab === 'saved';
+        el.drawerTabSaved.classList.toggle('active', isSavedTab);
+        el.drawerTabHistory.classList.toggle('active', !isSavedTab);
+        el.savedPanelControls.classList.toggle('hidden', !isSavedTab);
+        el.historyPanelControls.classList.toggle('hidden', isSavedTab);
+        if (isSavedTab) renderSavedList();
+        else renderHistoryList();
+      }
+
+      function renderSavedList() {
+        const categories = [...new Set(state.savedPrompts.map(s => s.category || '未分类'))];
+        if (state.savedCategoryFilter !== 'ALL' && state.savedCategoryFilter !== 'FAV' && !categories.includes(state.savedCategoryFilter)) {
+          state.savedCategoryFilter = 'ALL';
+        }
+        const buttons = [
+          { key: 'ALL', label: `全部 (${state.savedPrompts.length})` },
+          { key: 'FAV', label: `★ 收藏 (${state.savedPrompts.filter(s => s.favorite).length})` },
+          ...categories.map(c => ({ key: c, label: `${c} (${state.savedPrompts.filter(s => (s.category || '未分类') === c).length})` }))
+        ];
+        el.savedCategoryBar.innerHTML = buttons.map(b => `<button type="button" data-cat-filter="${escapeHtml(b.key)}" class="chip ${state.savedCategoryFilter === b.key ? 'chip-active' : ''}">${escapeHtml(b.label)}</button>`).join('');
+
+        const kb = (new Blob([JSON.stringify(state.savedPrompts)]).size / 1024).toFixed(1);
+        el.storageStatsText.textContent = `${storageMode === 'local' ? '本地已持久化' : '内存暂存'} · ${state.savedPrompts.length} 条 (${kb} KB)`;
+
+        const query = (el.savedSearch.value || '').trim().toLowerCase();
+        const filtered = state.savedPrompts.filter(item => {
+          if (state.savedCategoryFilter === 'FAV' && !item.favorite) return false;
+          if (state.savedCategoryFilter !== 'ALL' && state.savedCategoryFilter !== 'FAV' && (item.category || '未分类') !== state.savedCategoryFilter) return false;
+          if (!query) return true;
+          return `${item.title} ${item.category} ${(item.tags || []).join(' ')} ${item.note || ''} ${item.idea} ${item.purpose} ${item.output}`.toLowerCase().includes(query);
+        });
+
+        if (!filtered.length) {
+          el.drawerList.innerHTML = `<div class="label-muted" style="text-align:center; padding: 48px 12px;">${state.savedPrompts.length === 0 ? '提示词库还是空的，生成提示词后点击「存入库」即可归档。' : '没有匹配的提示词，试试切换分类或清空搜索词。'}</div>`;
+          return;
+        }
+
+        const hasGh = Boolean(state.ghConfig.repo && state.ghConfig.token);
+        el.drawerList.innerHTML = filtered.map(item => {
+          const timeStr = new Date(item.updatedAt || item.createdAt).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+          const tagsHtml = (item.tags || []).map(t => `<span class="tag-pill">#${escapeHtml(t)}</span>`).join('');
+          return `
+            <article class="saved-card">
+              <div class="row-between" style="align-items: flex-start;">
+                <div style="display:flex; flex-direction:column; gap:6px; min-width:0;">
+                  <h3 class="saved-card-title">${escapeHtml(item.title)}</h3>
+                  <div class="flex-wrap-gap">
+                    <span class="badge tint-primary">${escapeHtml(item.category || '未分类')}</span>
+                    <span class="tag-pill">${escapeHtml(item.frameworkName || item.framework)}</span>
+                    ${tagsHtml}
+                  </div>
+                </div>
+                <button type="button" data-saved-fav="${item.id}" class="text-btn" style="font-size: 16px; color: ${item.favorite ? 'var(--warning)' : 'var(--muted-foreground)'};">${item.favorite ? '★' : '☆'}</button>
+              </div>
+              <div class="label-muted" style="line-height: 1.5;">${escapeHtml(item.idea)}</div>
+              ${item.note ? `<div class="note-box">备注：${escapeHtml(item.note)}</div>` : ''}
+              <div class="row-between" style="padding-top: 8px; border-top: 1px solid var(--card-border); flex-wrap: wrap;">
+                <span class="label-muted">${timeStr}</span>
+                <div class="flex-wrap-gap">
+                  <button type="button" data-saved-load="${item.id}" class="btn-secondary">载入</button>
+                  <button type="button" data-saved-copy="${item.id}" class="btn-secondary">复制</button>
+                  <button type="button" data-saved-edit="${item.id}" class="btn-secondary">改信息</button>
+                  <button type="button" data-saved-md="${item.id}" class="btn-secondary">.md</button>
+                  ${hasGh ? `<button type="button" data-saved-gh="${item.id}" class="btn-secondary">推送 GitHub</button>` : ''}
+                  <button type="button" data-saved-del="${item.id}" class="text-btn danger">删除</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderHistoryList() {
+        const query = (el.historySearch.value || '').trim().toLowerCase();
+        const filtered = state.history.filter(item => !query || `${item.idea} ${item.purpose} ${item.domainLabel} ${item.frameworkName}`.toLowerCase().includes(query));
+        if (!filtered.length) {
+          el.drawerList.innerHTML = `<div class="label-muted" style="text-align:center; padding: 48px 12px;">暂无生成历史</div>`;
+          return;
+        }
+        el.drawerList.innerHTML = filtered.map(item => {
           const timeStr = new Date(item.timestamp).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
           return `
-            <div class="history-item">
+            <div class="saved-card">
               <div class="row-between">
                 <div class="flex-wrap-gap">
                   <span class="badge tint-primary">${escapeHtml(item.frameworkName)}</span>
@@ -1988,12 +2190,12 @@
               </div>
               <div style="font-size: 12.5px; line-height: 1.5;">${escapeHtml(item.idea)}</div>
               ${item.purpose ? `<div class="label-muted">目的：${escapeHtml(item.purpose)}</div>` : ''}
-              <div class="row-between" style="padding-top: 4px;">
-                <button type="button" data-load-id="${item.id}" class="btn-secondary">载入使用</button>
-                <div class="flex-wrap-gap" style="gap: 10px;">
-                  <button type="button" data-fav-id="${item.id}" class="text-btn">${item.favorite ? '★ 已收藏' : '☆ 收藏'}</button>
-                  <button type="button" data-del-id="${item.id}" class="text-btn danger">删除</button>
+              <div class="row-between" style="padding-top: 6px; border-top: 1px solid var(--card-border);">
+                <div class="flex-wrap-gap">
+                  <button type="button" data-hist-load="${item.id}" class="btn-secondary">载入</button>
+                  <button type="button" data-hist-save="${item.id}" class="btn-secondary">存入提示词库</button>
                 </div>
+                <button type="button" data-hist-del="${item.id}" class="text-btn danger">删除</button>
               </div>
             </div>
           `;
@@ -2002,11 +2204,8 @@
 
       function triggerGenerate(recordHistory = true) {
         const idea = el.ideaInput.value.trim();
-        if (!idea) {
-          el.ideaInput.focus();
-          showToast('请先输入你的想法');
-          return;
-        }
+        if (!idea) { el.ideaInput.focus(); showToast('请先输入你的想法'); return; }
+        const prevSavedId = state.currentResult && state.currentResult.savedId;
         const result = buildEnhancedPrompt({
           idea,
           purpose: el.purposeInput.value.trim(),
@@ -2018,19 +2217,17 @@
           modules: { ...state.modules },
           manualDomain: el.domainSelect.value
         });
+        if (!recordHistory && prevSavedId) result.savedId = prevSavedId;
         state.currentResult = result;
         state.isEditing = false;
 
         if (recordHistory) {
           const dupIdx = state.history.findIndex(h => h.idea === result.idea && h.purpose === result.purpose && h.framework === result.framework && h.lang === result.lang);
-          if (dupIdx !== -1) {
-            result.favorite = state.history[dupIdx].favorite;
-            state.history.splice(dupIdx, 1);
-          }
+          if (dupIdx !== -1) state.history.splice(dupIdx, 1);
           state.history.unshift(result);
           if (state.history.length > 40) state.history = state.history.slice(0, 40);
-          saveHistory(state.history);
-          renderHistory();
+          writeStore(HISTORY_KEY, state.history, 40);
+          updateCountsUI();
         }
         renderOutput(result);
       }
@@ -2040,25 +2237,37 @@
       }
 
       async function copyText(text) {
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(text);
-            return true;
-          }
-        } catch {}
+        try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return true; } } catch {}
         try {
           const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
           const ok = document.execCommand('copy');
-          document.body.removeChild(ta);
-          return ok;
-        } catch {
-          return false;
-        }
+          document.body.removeChild(ta); return ok;
+        } catch { return false; }
+      }
+
+      function openDrawer(tab) { state.drawerTab = tab || 'saved'; renderDrawer(); el.libraryModal.classList.remove('hidden'); }
+      function closeDrawer() { el.libraryModal.classList.add('hidden'); }
+
+      function loadPromptIntoWorkspace(item, isSavedItem) {
+        el.ideaInput.value = item.idea || '';
+        el.purposeInput.value = item.purpose || '';
+        state.framework = item.framework || 'crispe';
+        state.depth = item.depth || 'standard';
+        el.langSelect.value = item.lang || 'zh';
+        state.currentResult = {
+          ...item,
+          savedId: isSavedItem ? item.id : (item.savedId || null),
+          highlights: item.highlights || ['+已载入提示词'],
+          diagnostics: item.diagnostics || evaluatePromptQuality(item.idea || '', item.purpose || '', item.output || '', { framework: item.framework || 'crispe', depth: item.depth || 'standard', modules: state.modules })
+        };
+        state.isEditing = false;
+        renderFrameworks();
+        renderDepthButtons();
+        updateLiveDetection();
+        renderOutput(state.currentResult);
+        closeDrawer();
       }
 
       // Events
@@ -2076,13 +2285,8 @@
         if (!btn) return;
         const p = PRESETS[Number(btn.dataset.preset)];
         if (!p) return;
-        el.ideaInput.value = p.idea;
-        el.purposeInput.value = p.purpose;
-        el.domainSelect.value = 'auto';
-        state.framework = p.framework;
-        renderFrameworks();
-        updateLiveDetection();
-        triggerGenerate(true);
+        el.ideaInput.value = p.idea; el.purposeInput.value = p.purpose; el.domainSelect.value = 'auto';
+        state.framework = p.framework; renderFrameworks(); updateLiveDetection(); triggerGenerate(true);
         showToast(`已载入「${p.label}」示例`);
       });
 
@@ -2093,46 +2297,34 @@
         const current = el.purposeInput.value.trim();
         if (current.includes(phrase)) { showToast('该要求已包含在目的中'); return; }
         el.purposeInput.value = current ? `${current}；${phrase}` : phrase;
-        updateLiveDetection();
-        liveRefreshIfActive();
-        showToast('已补充到「你的目的」');
+        updateLiveDetection(); liveRefreshIfActive(); showToast('已补充到「你的目的」');
       });
 
       el.ideaInput.addEventListener('input', updateLiveDetection);
       el.purposeInput.addEventListener('input', updateLiveDetection);
-      [el.ideaInput, el.purposeInput].forEach(input => {
-        input.addEventListener('keydown', e => {
-          if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); triggerGenerate(true); }
-        });
-      });
+      [el.ideaInput, el.purposeInput].forEach(inp => inp.addEventListener('keydown', e => {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); triggerGenerate(true); }
+      }));
 
       el.frameworkGroup.addEventListener('click', e => {
         const btn = e.target.closest('[data-fw]');
         if (!btn) return;
-        state.framework = btn.dataset.fw;
-        renderFrameworks();
-        liveRefreshIfActive();
+        state.framework = btn.dataset.fw; renderFrameworks(); liveRefreshIfActive();
       });
 
-      document.querySelectorAll('.depth-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.depth = btn.dataset.depth;
-          renderDepthButtons();
-          liveRefreshIfActive();
-        });
-      });
+      document.querySelectorAll('.depth-btn').forEach(btn => btn.addEventListener('click', () => {
+        state.depth = btn.dataset.depth; renderDepthButtons(); liveRefreshIfActive();
+      }));
 
       el.moduleToggles.addEventListener('click', e => {
         const btn = e.target.closest('[data-mod]');
         if (!btn) return;
-        state.modules[btn.dataset.mod] = !state.modules[btn.dataset.mod];
-        renderModules();
-        liveRefreshIfActive();
+        state.modules[btn.dataset.mod] = !state.modules[btn.dataset.mod]; renderModules(); liveRefreshIfActive();
       });
 
-      [el.domainSelect, el.toneSelect, el.formatSelect, el.langSelect].forEach(sel => {
-        sel.addEventListener('change', () => { updateLiveDetection(); liveRefreshIfActive(); });
-      });
+      [el.domainSelect, el.toneSelect, el.formatSelect, el.langSelect].forEach(sel => sel.addEventListener('change', () => {
+        updateLiveDetection(); liveRefreshIfActive();
+      }));
 
       el.toggleAdvancedBtn.addEventListener('click', () => {
         const collapsed = el.advancedControls.classList.toggle('advanced-collapsed');
@@ -2142,26 +2334,16 @@
       el.generateBtn.addEventListener('click', () => triggerGenerate(true));
       el.trySampleBtn.addEventListener('click', () => {
         const p = PRESETS[0];
-        el.ideaInput.value = p.idea;
-        el.purposeInput.value = p.purpose;
-        state.framework = p.framework;
-        renderFrameworks();
-        updateLiveDetection();
-        triggerGenerate(true);
+        el.ideaInput.value = p.idea; el.purposeInput.value = p.purpose; state.framework = p.framework;
+        renderFrameworks(); updateLiveDetection(); triggerGenerate(true);
       });
+      el.openSavedEmptyBtn.addEventListener('click', () => openDrawer('saved'));
 
       el.resetBtn.addEventListener('click', () => {
-        el.ideaInput.value = '';
-        el.purposeInput.value = '';
-        el.domainSelect.value = 'auto';
-        el.toneSelect.value = 'auto';
-        el.formatSelect.value = 'auto';
-        state.currentResult = null;
-        state.isEditing = false;
-        updateLiveDetection();
-        renderOutput(null);
-        el.ideaInput.focus();
-        showToast('已清空当前内容');
+        el.ideaInput.value = ''; el.purposeInput.value = '';
+        el.domainSelect.value = 'auto'; el.toneSelect.value = 'auto'; el.formatSelect.value = 'auto';
+        state.currentResult = null; state.isEditing = false;
+        updateLiveDetection(); renderOutput(null); el.ideaInput.focus(); showToast('已清空当前内容');
       });
 
       el.tabResult.addEventListener('click', () => { state.activeTab = 'result'; renderTabs(); });
@@ -2174,12 +2356,18 @@
           el.promptPreviewBox.innerHTML = renderFormattedPrompt(state.currentResult.output);
           el.afterText.textContent = state.currentResult.output;
           el.tokenStats.textContent = `${state.currentResult.output.length} 字 · ~${estimateTokens(state.currentResult.output)} tokens`;
-          saveHistory(state.history);
+          if (state.currentResult.savedId) {
+            const idx = state.savedPrompts.findIndex(s => s.id === state.currentResult.savedId);
+            if (idx !== -1) {
+              state.savedPrompts[idx].output = state.currentResult.output;
+              state.savedPrompts[idx].updatedAt = Date.now();
+              writeStore(SAVED_KEY, state.savedPrompts);
+              showToast('编辑内容已同步更新到提示词库');
+            }
+          }
         }
         state.isEditing = !state.isEditing;
-        state.activeTab = 'result';
-        renderTabs();
-        syncEditModeUI();
+        state.activeTab = 'result'; renderTabs(); syncEditModeUI();
         if (state.isEditing) el.promptEditor.focus();
       });
 
@@ -2197,99 +2385,166 @@
           el.copyBtnText.textContent = '已复制 ✓';
           showToast('增强提示词已复制到剪贴板');
           setTimeout(() => { el.copyBtnText.textContent = '复制提示词'; }, 1600);
-        } else {
-          showToast('复制受限，请切换「编辑微调」后手动全选复制');
-        }
+        } else showToast('复制受限，请切换「编辑微调」后手动复制');
       });
 
       el.exportBtn.addEventListener('click', () => {
         if (!state.currentResult) return;
-        const blob = new Blob([state.currentResult.output], { type: 'text/markdown;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `enhanced-prompt-${state.currentResult.domainKey}-${state.currentResult.framework}.md`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        downloadFile(`enhanced-prompt-${state.currentResult.domainKey || 'custom'}-${state.currentResult.framework}.md`, formatPromptAsMarkdown(state.currentResult), 'text/markdown;charset=utf-8');
         showToast('已导出 Markdown 文件');
       });
 
-      el.favCurrentBtn.addEventListener('click', () => {
+      el.saveToLibraryBtn.addEventListener('click', () => {
         if (!state.currentResult) return;
-        state.currentResult.favorite = !state.currentResult.favorite;
-        const idx = state.history.findIndex(h => h.id === state.currentResult.id);
-        if (idx === -1) state.history.unshift(state.currentResult);
-        else state.history[idx].favorite = state.currentResult.favorite;
-        saveHistory(state.history);
-        el.favCurrentBtn.textContent = state.currentResult.favorite ? '★ 已收藏' : '☆ 收藏';
-        renderHistory();
-        showToast(state.currentResult.favorite ? '已加入收藏' : '已取消收藏');
+        const existing = state.currentResult.savedId ? state.savedPrompts.find(s => s.id === state.currentResult.savedId) : null;
+        openSaveModal(state.currentResult, existing);
       });
 
-      function openHistory() { renderHistory(); el.historyModal.classList.remove('hidden'); }
-      function closeHistory() { el.historyModal.classList.add('hidden'); }
-      el.historyBtn.addEventListener('click', openHistory);
-      el.closeHistoryBtn.addEventListener('click', closeHistory);
-      el.historyBackdrop.addEventListener('click', closeHistory);
-      el.filterAllBtn.addEventListener('click', () => { state.historyFilter = 'all'; renderHistory(); });
-      el.filterFavBtn.addEventListener('click', () => { state.historyFilter = 'fav'; renderHistory(); });
-      el.historySearch.addEventListener('input', renderHistory);
+      el.editSavedMetaBtn.addEventListener('click', () => {
+        if (!state.currentResult || !state.currentResult.savedId) return;
+        const existing = state.savedPrompts.find(s => s.id === state.currentResult.savedId);
+        if (existing) openSaveModal(state.currentResult, existing);
+      });
+
+      el.closeSaveModalBtn.addEventListener('click', closeSaveModal);
+      el.saveModalBackdrop.addEventListener('click', closeSaveModal);
+      el.confirmSaveBtn.addEventListener('click', () => commitSave(false));
+      el.saveAsNewBtn.addEventListener('click', () => commitSave(true));
+      el.saveTitleInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); commitSave(false); } });
+
+      // Drawer
+      el.libraryBtn.addEventListener('click', () => openDrawer('saved'));
+      el.historyBtn.addEventListener('click', () => openDrawer('history'));
+      el.closeLibraryBtn.addEventListener('click', closeDrawer);
+      el.libraryBackdrop.addEventListener('click', closeDrawer);
+      el.drawerTabSaved.addEventListener('click', () => { state.drawerTab = 'saved'; renderDrawer(); });
+      el.drawerTabHistory.addEventListener('click', () => { state.drawerTab = 'history'; renderDrawer(); });
+      el.savedSearch.addEventListener('input', renderSavedList);
+      el.historySearch.addEventListener('input', renderHistoryList);
+
+      el.savedCategoryBar.addEventListener('click', e => {
+        const btn = e.target.closest('[data-cat-filter]');
+        if (!btn) return;
+        state.savedCategoryFilter = btn.dataset.catFilter; renderSavedList();
+      });
+
+      el.exportJsonBtn.addEventListener('click', () => {
+        if (!state.savedPrompts.length) { showToast('提示词库为空'); return; }
+        const dateTag = new Date().toISOString().slice(0, 10);
+        downloadFile(`prompt-library-backup-${dateTag}.json`, JSON.stringify({ app: 'Prompt Studio', version: 1, exportedAt: new Date().toISOString(), prompts: state.savedPrompts }, null, 2), 'application/json;charset=utf-8');
+        showToast(`已导出 ${state.savedPrompts.length} 条提示词备份`);
+      });
+
+      el.exportAllMdBtn.addEventListener('click', () => {
+        if (!state.savedPrompts.length) { showToast('提示词库为空'); return; }
+        const dateTag = new Date().toISOString().slice(0, 10);
+        const md = [
+          `# 我的增强提示词库（导出于 ${dateTag}）`, '',
+          `共收录 **${state.savedPrompts.length}** 条结构化增强提示词。`, '', '---', '',
+          ...state.savedPrompts.map((item, idx) => `## ${idx + 1}. ${item.title}\n\n${formatPromptAsMarkdown(item).replace(/^# .*\n+/, '')}\n---`)
+        ].join('\n');
+        downloadFile(`prompt-library-archive-${dateTag}.md`, md, 'text/markdown;charset=utf-8');
+        showToast(`已汇总导出 ${state.savedPrompts.length} 条提示词 (.md)`);
+      });
+
+      el.importJsonBtn.addEventListener('click', () => el.importJsonFile.click());
+      el.importJsonFile.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.prompts) ? parsed.prompts : null);
+            if (!incoming) throw new Error('Invalid format');
+            const existingIds = new Set(state.savedPrompts.map(s => s.id));
+            let added = 0;
+            for (const item of incoming) {
+              if (!item || !item.output) continue;
+              const id = item.id && !existingIds.has(item.id) ? item.id : `saved_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+              existingIds.add(id);
+              state.savedPrompts.unshift({
+                ...item, id,
+                title: item.title || suggestDefaultTitle(item),
+                category: item.category || '导入归档',
+                tags: Array.isArray(item.tags) ? item.tags : [],
+                createdAt: item.createdAt || Date.now(),
+                updatedAt: item.updatedAt || Date.now()
+              });
+              added++;
+            }
+            writeStore(SAVED_KEY, state.savedPrompts);
+            renderDrawer();
+            showToast(`成功导入 ${added} 条提示词`);
+          } catch {
+            showToast('导入失败：请选择有效的 JSON 备份文件');
+          } finally {
+            el.importJsonFile.value = '';
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      el.toggleGhSyncBtn.addEventListener('click', () => {
+        el.ghRepoInput.value = state.ghConfig.repo || '';
+        el.ghFolderInput.value = state.ghConfig.folder || 'prompts';
+        el.ghTokenInput.value = state.ghConfig.token || '';
+        el.ghSyncBox.classList.toggle('hidden');
+      });
+      el.closeGhSyncBtn.addEventListener('click', () => el.ghSyncBox.classList.add('hidden'));
+      el.saveGhConfigBtn.addEventListener('click', () => {
+        state.ghConfig = {
+          repo: el.ghRepoInput.value.trim(),
+          folder: el.ghFolderInput.value.trim() || 'prompts',
+          token: el.ghTokenInput.value.trim()
+        };
+        saveGhConfig(state.ghConfig);
+        el.ghSyncBox.classList.add('hidden');
+        renderSavedList();
+        showToast(state.ghConfig.token ? 'GitHub 直存配置已保存' : '已清除 Token 配置');
+      });
 
       el.clearHistoryBtn.addEventListener('click', () => {
-        const kept = state.history.filter(h => h.favorite);
-        if (kept.length === state.history.length) { showToast('没有可清理的未收藏记录'); return; }
-        state.history = kept;
-        saveHistory(state.history);
-        renderHistory();
-        showToast('已清空未收藏历史');
+        if (!state.history.length) { showToast('历史记录已经是空的'); return; }
+        state.history = [];
+        writeStore(HISTORY_KEY, state.history, 40);
+        renderDrawer();
+        showToast('已清空生成历史（提示词库不受影响）');
       });
 
-      el.historyList.addEventListener('click', e => {
-        const loadBtn = e.target.closest('[data-load-id]');
-        if (loadBtn) {
-          const item = state.history.find(h => h.id === loadBtn.dataset.loadId);
-          if (!item) return;
-          el.ideaInput.value = item.idea;
-          el.purposeInput.value = item.purpose;
-          state.framework = item.framework || 'crispe';
-          state.depth = item.depth || 'standard';
-          el.langSelect.value = item.lang || 'zh';
-          state.currentResult = item;
-          state.isEditing = false;
-          renderFrameworks();
-          renderDepthButtons();
-          updateLiveDetection();
-          renderOutput(item);
-          closeHistory();
-          showToast('已载入历史提示词');
-          return;
+      el.drawerList.addEventListener('click', async e => {
+        const sLoad = e.target.closest('[data-saved-load]');
+        if (sLoad) { const item = state.savedPrompts.find(s => s.id === sLoad.dataset.savedLoad); if (item) { loadPromptIntoWorkspace(item, true); showToast(`已载入「${item.title}」`); } return; }
+        const sCopy = e.target.closest('[data-saved-copy]');
+        if (sCopy) { const item = state.savedPrompts.find(s => s.id === sCopy.dataset.savedCopy); if (item) { const ok = await copyText(item.output); showToast(ok ? `已复制「${item.title}」` : '复制受限'); } return; }
+        const sEdit = e.target.closest('[data-saved-edit]');
+        if (sEdit) { const item = state.savedPrompts.find(s => s.id === sEdit.dataset.savedEdit); if (item) openSaveModal(item, item); return; }
+        const sMd = e.target.closest('[data-saved-md]');
+        if (sMd) { const item = state.savedPrompts.find(s => s.id === sMd.dataset.savedMd); if (item) { const safeName = (item.title || 'prompt').replace(/[\\/:*?"<>|]/g, '-').slice(0, 32); downloadFile(`${safeName}.md`, formatPromptAsMarkdown(item), 'text/markdown;charset=utf-8'); showToast(`已导出「${item.title}」`); } return; }
+        const sGh = e.target.closest('[data-saved-gh]');
+        if (sGh) { const item = state.savedPrompts.find(s => s.id === sGh.dataset.savedGh); if (item) await pushSavedPromptToGitHub(item); return; }
+        const sFav = e.target.closest('[data-saved-fav]');
+        if (sFav) { const item = state.savedPrompts.find(s => s.id === sFav.dataset.savedFav); if (item) { item.favorite = !item.favorite; writeStore(SAVED_KEY, state.savedPrompts); renderSavedList(); } return; }
+        const sDel = e.target.closest('[data-saved-del]');
+        if (sDel) {
+          const id = sDel.dataset.savedDel;
+          state.savedPrompts = state.savedPrompts.filter(s => s.id !== id);
+          if (state.currentResult && state.currentResult.savedId === id) { state.currentResult.savedId = null; syncSavedIndicator(); }
+          writeStore(SAVED_KEY, state.savedPrompts); renderDrawer(); showToast('已从提示词库移除'); return;
         }
-        const favBtn = e.target.closest('[data-fav-id]');
-        if (favBtn) {
-          const item = state.history.find(h => h.id === favBtn.dataset.favId);
-          if (!item) return;
-          item.favorite = !item.favorite;
-          if (state.currentResult && state.currentResult.id === item.id) {
-            state.currentResult.favorite = item.favorite;
-            el.favCurrentBtn.textContent = item.favorite ? '★ 已收藏' : '☆ 收藏';
-          }
-          saveHistory(state.history);
-          renderHistory();
-          return;
-        }
-        const delBtn = e.target.closest('[data-del-id]');
-        if (delBtn) {
-          state.history = state.history.filter(h => h.id !== delBtn.dataset.delId);
-          saveHistory(state.history);
-          renderHistory();
-          showToast('已删除该条记录');
-        }
+        const hLoad = e.target.closest('[data-hist-load]');
+        if (hLoad) { const item = state.history.find(h => h.id === hLoad.dataset.histLoad); if (item) { loadPromptIntoWorkspace(item, false); showToast('已载入历史记录'); } return; }
+        const hSave = e.target.closest('[data-hist-save]');
+        if (hSave) { const item = state.history.find(h => h.id === hSave.dataset.histSave); if (item) openSaveModal(item, null); return; }
+        const hDel = e.target.closest('[data-hist-del]');
+        if (hDel) { state.history = state.history.filter(h => h.id !== hDel.dataset.histDel); writeStore(HISTORY_KEY, state.history, 40); renderDrawer(); showToast('已删除该条历史'); }
       });
 
       document.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && !el.historyModal.classList.contains('hidden')) closeHistory();
+        if (e.key === 'Escape') {
+          if (!el.saveModal.classList.contains('hidden')) closeSaveModal();
+          else if (!el.libraryModal.classList.contains('hidden')) closeDrawer();
+        }
       });
 
       renderPresets();
@@ -2297,7 +2552,7 @@
       renderDepthButtons();
       renderModules();
       updateLiveDetection();
-      renderHistory();
+      updateCountsUI();
       renderOutput(null);
     })();
   </script>
