@@ -1,0 +1,2305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>提示词增强工坊 · Prompt Studio</title>
+  <meta name="description" content="输入你的原始想法与预期目的，智能识别场景并输出结构化、高执行力的增强型提示词。" />
+  <style>
+    :root {
+      --background: #f8f9fb;
+      --card: #ffffff;
+      --content: #fbfcfd;
+      --secondary: #f1f3f6;
+      --secondary-foreground: #1f2430;
+      --border: #e2e6ee;
+      --card-border: #eceff5;
+      --foreground: #141824;
+      --muted-foreground: #5c6475;
+      --placeholder: #949cad;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --link: #1d4ed8;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #dc2626;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --background: #0f1117;
+        --card: #161922;
+        --content: #11141c;
+        --secondary: #1e2330;
+        --secondary-foreground: #e5e9f2;
+        --border: #272d3d;
+        --card-border: #202635;
+        --foreground: #eef1f7;
+        --muted-foreground: #96a0b5;
+        --placeholder: #626c82;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --link: #60a5fa;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #f87171;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+        --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --background: #0f1117;
+      --card: #161922;
+      --content: #11141c;
+      --secondary: #1e2330;
+      --secondary-foreground: #e5e9f2;
+      --border: #272d3d;
+      --card-border: #202635;
+      --foreground: #eef1f7;
+      --muted-foreground: #96a0b5;
+      --placeholder: #626c82;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --link: #60a5fa;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #f87171;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: var(--background);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background-color: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Main Grid */
+    .main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-width: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-input {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-output {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Utility & Surfaces */
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .flex-wrap-gap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .presets-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding-bottom: 4px;
+    }
+
+    .label-muted {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .field-label {
+      font-size: 13.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .required { color: var(--error); font-size: 12px; }
+
+    .section-divider {
+      padding-top: 12px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-input {
+      width: 100%;
+      background-color: var(--content);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    textarea.field-input { resize: vertical; }
+    select.field-input { padding: 7px 10px; font-size: 12.5px; }
+    input[type="search"].field-input { padding: 7px 10px; font-size: 12.5px; }
+
+    .field-input::placeholder { color: var(--placeholder); }
+    .field-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent);
+    }
+
+    .select-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    /* Buttons & Chips */
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: opacity 150ms ease, transform 120ms ease;
+    }
+
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: translateY(1px); }
+
+    .btn-primary.btn-lg {
+      width: 100%;
+      padding: 11px 16px;
+      font-size: 14px;
+    }
+
+    .btn-secondary {
+      background-color: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: background-color 150ms ease;
+    }
+
+    .btn-secondary:hover {
+      background-color: color-mix(in srgb, var(--foreground) 7%, var(--secondary));
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background-color: var(--content);
+      color: var(--muted-foreground);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 140ms ease;
+    }
+
+    .chip:hover {
+      color: var(--foreground);
+      border-color: color-mix(in srgb, var(--foreground) 25%, var(--border));
+    }
+
+    .chip-active {
+      background-color: color-mix(in srgb, var(--primary) 14%, var(--content));
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+      font-weight: 500;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+
+    .tint-primary {
+      background-color: color-mix(in srgb, var(--primary) 13%, transparent);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 28%, transparent);
+    }
+
+    .tint-success {
+      background-color: color-mix(in srgb, var(--success) 13%, transparent);
+      color: var(--success);
+      border-color: color-mix(in srgb, var(--success) 28%, transparent);
+    }
+
+    .tint-warning {
+      background-color: color-mix(in srgb, var(--warning) 13%, transparent);
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 28%, transparent);
+    }
+
+    .pill-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: color-mix(in srgb, var(--foreground) 4%, transparent);
+    }
+
+    .pill-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted-foreground);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .pill-tab.active {
+      background-color: var(--card);
+      color: var(--foreground);
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      opacity: 0.8;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    /* Output Area */
+    .output-topbar {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .meta-strip {
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--card-border);
+      background-color: color-mix(in srgb, var(--foreground) 3%, transparent);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .output-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .prompt-preview {
+      background-color: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 13.5px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: auto;
+    }
+
+    .prompt-heading { color: var(--primary); font-weight: 600; }
+    .prompt-xml-tag {
+      color: var(--link);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 600;
+    }
+    .prompt-placeholder {
+      background-color: color-mix(in srgb, var(--warning) 18%, transparent);
+      color: var(--warning);
+      padding: 0 4px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    .tip-banner {
+      border-radius: 8px;
+      padding: 10px 12px;
+      border: 1px solid;
+      font-size: 12.5px;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      padding: 40px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background-color: color-mix(in srgb, var(--foreground) 4%, transparent);
+      color: var(--muted-foreground);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 520px;
+      width: 100%;
+      text-align: left;
+    }
+
+    .empty-card {
+      padding: 12px;
+      border-radius: 9px;
+      border: 1px solid var(--card-border);
+      background-color: color-mix(in srgb, var(--foreground) 3%, transparent);
+    }
+
+    .empty-card h3 { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; }
+    .empty-card p { margin: 0; font-size: 12px; color: var(--muted-foreground); }
+
+    /* Compare View */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .compare-box {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--content);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .compare-box-header {
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .compare-content {
+      font-size: 12.5px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    /* Diagnostics Footer */
+    .diagnostics {
+      padding: 14px 20px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-card {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background-color: color-mix(in srgb, var(--foreground) 3%, transparent);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-track {
+      height: 6px;
+      width: 100%;
+      border-radius: 999px;
+      background-color: color-mix(in srgb, var(--foreground) 10%, transparent);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background-color: var(--primary);
+    }
+
+    /* Drawer */
+    .drawer-root {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+    }
+
+    .drawer-backdrop {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(3px);
+    }
+
+    .drawer-panel {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 420px;
+      background-color: var(--card);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-controls {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drawer-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-item {
+      padding: 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background-color: var(--content);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .text-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 12px;
+      color: var(--muted-foreground);
+      cursor: pointer;
+    }
+    .text-btn:hover { color: var(--foreground); }
+    .text-btn.danger:hover { color: var(--error); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      background-color: var(--foreground);
+      color: var(--background);
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+    .toast.show { opacity: 1; }
+
+    .mobile-toggle-wrap { display: none; }
+
+    @media (max-width: 960px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+      .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner, .main { padding: 12px 14px; }
+      .brand p, .kbd { display: none; }
+      .empty-cards, .compare-grid { grid-template-columns: 1fr; }
+      .mobile-toggle-wrap { display: block; }
+      .advanced-collapsed { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z" />
+          </svg>
+        </div>
+        <div>
+          <h1>提示词增强工坊</h1>
+          <p>输入想法与目的，自动构建高执行力的结构化提示词</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="themeBtn" type="button" class="btn-secondary" title="切换浅色/深色主题">切换主题</button>
+        <button id="historyBtn" type="button" class="btn-secondary">
+          <span>历史</span>
+          <span id="historyCount">0</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-secondary">清空</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="workspace-grid">
+      <!-- Left Input Panel -->
+      <section class="panel panel-input" aria-label="输入想法与配置">
+        <div class="field-group">
+          <div class="row-between">
+            <span class="label-muted" style="font-weight: 500;">快捷示例 · 一键体验</span>
+            <span id="detectedDomainBadge" class="badge tint-primary hidden"></span>
+          </div>
+          <div id="presetsStrip" class="presets-strip"></div>
+        </div>
+
+        <div class="field-group">
+          <div class="row-between">
+            <label for="ideaInput" class="field-label">你的想法 <span class="required">*</span></label>
+            <span id="ideaCharCount" class="label-muted">0 字</span>
+          </div>
+          <textarea
+            id="ideaInput"
+            rows="4"
+            class="field-input"
+            placeholder="随便写下你的初步想法、任务或问题，越自然越好。&#10;例如：帮我写一篇小红书笔记，分享我用AI工具每天省下2小时的真实工作流"
+          ></textarea>
+        </div>
+
+        <div class="field-group">
+          <div class="row-between">
+            <label for="purposeInput" class="field-label">你的目的</label>
+            <span class="label-muted">目标受众 / 期望效果 / 避坑点</span>
+          </div>
+          <textarea
+            id="purposeInput"
+            rows="3"
+            class="field-input"
+            placeholder="你希望得到什么效果？给谁看？最不想看到什么？&#10;例如：吸引职场打工人点赞收藏，真诚接地气，不要有浓重AI味和硬广感"
+          ></textarea>
+        </div>
+
+        <div class="field-group">
+          <span class="label-muted">一键补充细节（点击追加到目的）：</span>
+          <div id="quickAddChips" class="flex-wrap-gap"></div>
+        </div>
+
+        <div class="field-group section-divider">
+          <div class="row-between">
+            <span class="label-muted" style="font-weight: 500;">提示词结构框架</span>
+            <span id="frameworkHint" class="label-muted"></span>
+          </div>
+          <div id="frameworkGroup" class="flex-wrap-gap" role="radiogroup" aria-label="提示词结构框架"></div>
+        </div>
+
+        <div class="mobile-toggle-wrap">
+          <button id="toggleAdvancedBtn" type="button" class="btn-secondary" style="width: 100%; justify-content: space-between; padding: 8px 12px;">
+            <span>增强策略与输出设置（场景 / 语气 / 模块）</span>
+            <span id="toggleAdvancedArrow">展开 ▾</span>
+          </button>
+        </div>
+
+        <div id="advancedControls" class="advanced-collapsed" style="display: flex; flex-direction: column; gap: 14px;">
+          <div class="select-grid">
+            <div class="field-group">
+              <label for="domainSelect" class="label-muted">专业场景</label>
+              <select id="domainSelect" class="field-input">
+                <option value="auto">自动识别（推荐）</option>
+                <option value="writing">写作与文案</option>
+                <option value="coding">编程与架构</option>
+                <option value="business">产品与商业</option>
+                <option value="learning">学习与科普</option>
+                <option value="analysis">调研与决策分析</option>
+                <option value="creative">创意与策划</option>
+                <option value="visual">图像与视觉设计</option>
+                <option value="general">通用深度推理</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="toneSelect" class="label-muted">语气风格</label>
+              <select id="toneSelect" class="field-input">
+                <option value="auto">智能匹配场景</option>
+                <option value="professional">专业严谨 · 结构清晰</option>
+                <option value="accessible">通俗易懂 · 深入浅出</option>
+                <option value="sharp">简洁犀利 · 直击重点</option>
+                <option value="vivid">真诚生动 · 富有感染力</option>
+                <option value="critical">批判反思 · 审慎客观</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="formatSelect" class="label-muted">输出形态</label>
+              <select id="formatSelect" class="field-input">
+                <option value="auto">按任务自动推荐</option>
+                <option value="markdown">结构化 Markdown</option>
+                <option value="bullets">分点行动清单</option>
+                <option value="table">多维度对比表格</option>
+                <option value="direct">直接成品（免寒暄）</option>
+                <option value="json">标准 JSON 数据</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="langSelect" class="label-muted">提示词语言</label>
+              <select id="langSelect" class="field-input">
+                <option value="zh">简体中文</option>
+                <option value="en">English Prompt</option>
+                <option value="bilingual">中文主体 + 英文思维指令</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="row-between">
+              <span class="label-muted">增强模块</span>
+              <div class="pill-group" role="group" aria-label="精细度">
+                <button type="button" data-depth="concise" class="pill-tab depth-btn">精简</button>
+                <button type="button" data-depth="standard" class="pill-tab depth-btn active">标准</button>
+                <button type="button" data-depth="deep" class="pill-tab depth-btn">深度</button>
+              </div>
+            </div>
+            <div id="moduleToggles" class="flex-wrap-gap"></div>
+          </div>
+        </div>
+
+        <button id="generateBtn" type="button" class="btn-primary btn-lg">
+          <span>生成增强提示词</span>
+          <kbd class="kbd">⌘↵</kbd>
+        </button>
+      </section>
+
+      <!-- Right Output Panel -->
+      <section class="panel panel-output" aria-label="增强提示词输出区">
+        <div class="output-topbar">
+          <div class="pill-group">
+            <button id="tabResult" type="button" class="pill-tab active">增强提示词</button>
+            <button id="tabCompare" type="button" class="pill-tab">前后对比</button>
+          </div>
+          <div class="flex-wrap-gap">
+            <button id="toggleEditModeBtn" type="button" class="btn-secondary hidden">编辑微调</button>
+            <button id="favCurrentBtn" type="button" class="btn-secondary hidden">☆ 收藏</button>
+            <button id="exportBtn" type="button" class="btn-secondary hidden">导出 .md</button>
+            <button id="copyBtn" type="button" class="btn-primary hidden">
+              <span id="copyBtnText">复制提示词</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="8" y1="13" x2="16" y2="13"></line>
+              <line x1="8" y1="17" x2="13" y2="17"></line>
+            </svg>
+          </div>
+          <div style="max-width: 440px;">
+            <h2 style="margin: 0 0 6px; font-size: 16px; font-weight: 600;">准备好升级你的提示词了吗？</h2>
+            <p class="label-muted" style="margin: 0; font-size: 13px; line-height: 1.65;">
+              在左侧输入你的<strong>原始想法</strong>与<strong>预期目的</strong>，系统会自动补全专家角色、任务拆解、思维链与防幻觉约束，生成可直接粘贴给任意大模型的增强提示词。
+            </p>
+          </div>
+          <div class="empty-cards">
+            <div class="empty-card">
+              <h3>1. 智能识别场景</h3>
+              <p>自动区分文案、代码、产品、调研与科普任务</p>
+            </div>
+            <div class="empty-card">
+              <h3>2. 五大结构框架</h3>
+              <p>支持 CRISPE、XML、CO-STAR、RTF、CoT 随时切换</p>
+            </div>
+            <div class="empty-card">
+              <h3>3. 质量诊断对比</h3>
+              <p>直观量化增强前后的五维结构评分提升</p>
+            </div>
+          </div>
+          <button id="trySampleBtn" type="button" class="btn-secondary" style="padding: 8px 16px;">
+            加载示例并立即生成 →
+          </button>
+        </div>
+
+        <div id="outputContent" class="hidden">
+          <div class="meta-strip">
+            <div id="enhancementBadges" class="flex-wrap-gap"></div>
+            <div class="flex-wrap-gap">
+              <span id="tokenStats" class="label-muted"></span>
+              <span id="scoreSummaryBadge" class="badge tint-success" style="font-weight: 600;"></span>
+            </div>
+          </div>
+
+          <div id="resultView" class="output-body">
+            <div id="promptPreviewBox" class="prompt-preview"></div>
+            <textarea id="promptEditor" rows="16" class="hidden field-input" style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;"></textarea>
+            <div id="userTipBanner" class="hidden tip-banner tint-warning">
+              <strong style="flex-shrink: 0;">优化建议：</strong>
+              <span id="userTipText"></span>
+            </div>
+          </div>
+
+          <div id="compareView" class="hidden output-body">
+            <div class="compare-grid">
+              <div class="compare-box">
+                <div class="compare-box-header">
+                  <span style="color: var(--muted-foreground);">增强前 · 原始输入</span>
+                  <span id="beforeScoreTag" class="label-muted"></span>
+                </div>
+                <div id="beforeText" class="compare-content" style="color: var(--muted-foreground);"></div>
+              </div>
+              <div class="compare-box">
+                <div class="compare-box-header">
+                  <span style="color: var(--primary);">增强后 · 结构化提示词</span>
+                  <span id="afterScoreTag" class="badge tint-success"></span>
+                </div>
+                <div id="afterText" class="compare-content"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="diagnostics">
+            <div class="row-between">
+              <span style="font-size: 12.5px; font-weight: 600;">五维提示词质量诊断</span>
+              <span class="label-muted">原始输入 vs 增强输出</span>
+            </div>
+            <div id="metricsGrid" class="metrics-grid"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- History Drawer -->
+  <div id="historyModal" class="drawer-root hidden" role="dialog" aria-modal="true" aria-label="历史与收藏">
+    <div id="historyBackdrop" class="drawer-backdrop"></div>
+    <aside class="drawer-panel">
+      <div class="drawer-header">
+        <strong style="font-size: 14px;">历史与收藏</strong>
+        <button id="closeHistoryBtn" type="button" class="btn-secondary">关闭</button>
+      </div>
+      <div class="drawer-controls">
+        <div class="row-between">
+          <div class="flex-wrap-gap">
+            <button id="filterAllBtn" type="button" class="chip chip-active">全部</button>
+            <button id="filterFavBtn" type="button" class="chip">仅看收藏</button>
+          </div>
+          <button id="clearHistoryBtn" type="button" class="text-btn danger">清空未收藏</button>
+        </div>
+        <input id="historySearch" type="search" class="field-input" placeholder="搜索历史想法、目的或框架..." />
+      </div>
+      <div id="historyList" class="drawer-list"></div>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'prompt_studio_history_v1';
+      const THEME_KEY = 'prompt_studio_theme_v1';
+      let memoryStore = [];
+
+      function initTheme() {
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.setAttribute('data-theme', saved);
+          }
+        } catch {}
+      }
+      initTheme();
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return memoryStore;
+        }
+      }
+
+      function saveHistory(items) {
+        memoryStore = items;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 40)));
+        } catch {}
+      }
+
+      const PRESETS = [
+        {
+          label: '小红书干货',
+          idea: '帮我写一篇小红书笔记，分享我用 AI 工具每天省下 2 小时重复工作的真实经验',
+          purpose: '吸引职场打工人点赞和收藏，语气真诚接地气，不要有浓重的 AI 味和硬广营销感',
+          framework: 'costar'
+        },
+        {
+          label: '周报向上汇报',
+          idea: '把这周做的三个零散需求（登录页改版、修复导出超时Bug、协助设计评审）整理成一份工作周报',
+          purpose: '给研发总监看，突出业务价值和风险意识，简明扼要，1分钟内能扫完重点',
+          framework: 'crispe'
+        },
+        {
+          label: '代码重构审查',
+          idea: '重构一个 600 行的订单支付状态处理函数，里面嵌套了很多 if-else 和重复的异常捕获',
+          purpose: '提升可维护性和可测试性，引入清晰的状态流转设计，且不破坏现有接口兼容性',
+          framework: 'xml'
+        },
+        {
+          label: '产品需求 PRD',
+          idea: '设计一个面向独立开发者的订阅制费用追踪小程序，支持自动提醒续费和月度支出统计',
+          purpose: '产出可直接用于团队评审的 MVP 版本功能范围、核心用户路径与优先级拆解',
+          framework: 'crispe'
+        },
+        {
+          label: '通俗科普解释',
+          idea: '向完全没有编程基础的文科生解释什么是 API 和大模型的 Context Window（上下文窗口）',
+          purpose: '让对方听完就能用自己的话复述给别人，多用日常生活类比，杜绝堆砌术语',
+          framework: 'rtf'
+        },
+        {
+          label: '深度决策分析',
+          idea: '我正在纠结毕业后是去大厂做螺丝钉，还是去 30 人的早期 AI 创业公司做全栈',
+          purpose: '帮我跳出焦虑情绪，从 3 年职业成长、风险收益和能力复利角度做冷静推演',
+          framework: 'cot'
+        }
+      ];
+
+      const FRAMEWORKS = [
+        { id: 'crispe', name: 'CRISPE 完整', hint: '角色·背景·步骤·约束·格式，综合最强' },
+        { id: 'xml', name: 'XML 结构化', hint: '标签清晰分界，适合 Claude / Gemini 等模型' },
+        { id: 'costar', name: 'CO-STAR 深度', hint: '强调受众、风格与语调，适合文案沟通' },
+        { id: 'rtf', name: 'RTF 精炼', hint: '角色+任务+格式，短平快高信噪比' },
+        { id: 'cot', name: 'CoT + 示例', hint: '强化分步推理与示例引导，适合复杂分析' }
+      ];
+
+      const MODULES = [
+        { id: 'cot', label: '思维链推理 (CoT)', defaultOn: true },
+        { id: 'clarify', label: '缺失信息先反问', defaultOn: false },
+        { id: 'selfCheck', label: '输出前自检纠偏', defaultOn: true },
+        { id: 'fewShot', label: '预留示例槽 (Few-Shot)', defaultOn: false }
+      ];
+
+      const DOMAIN_CONFIG = {
+        writing: {
+          label: '写作与文案',
+          keywords: ['写', '文案', '笔记', '小红书', '公众号', '文章', '周报', '日报', '总结', '汇报', '邮件', '演讲', '稿', '标题', '润色', '改写', '种草', '软文', '推文', '博客', '介绍信', '自我介绍', '简历'],
+          quickAdds: ['语气真诚自然，去除AI模板腔', '面向普通读者，多用短句与具体细节', '提供 3 个备选标题并控制篇幅'],
+          subIntents: [
+            {
+              id: 'xiaohongshu',
+              label: '小红书 / 社媒种草',
+              match: ['小红书', '笔记', '种草', '爆款', '抖音', '微博', '社媒', '点赞', '收藏'],
+              roleZh: '资深小红书爆款内容操盘手与真实生活分享创作者，深谙高共鸣叙事、低营销感表达与社媒阅读节奏',
+              roleEn: 'Senior social media content strategist and authentic creator specializing in high-retention, natural storytelling without promotional fluff',
+              stepsZh: [
+                '提炼 3 个高点击率但不标题党的备选标题，突出真实痛点与反差感',
+                '前两行用具体生活/职场场景迅速破冰，建立读者代入感',
+                '按“真实痛点 → 具体做法 → 可感知效果”展开主体内容，给出可直接照抄的细节',
+                '结尾设计一句自然的互动提问以促进评论与收藏，并附 5–8 个精准流量标签'
+              ],
+              stepsEn: [
+                'Craft 3 compelling, non-clickbait title options highlighting real pain points and contrast',
+                'Open with a vivid, relatable moment in the first two lines to hook the reader',
+                'Structure the body around Pain Point -> Actionable Method -> Concrete Result with copyable specifics',
+                'End with a natural discussion prompt to invite saves/comments, plus 5–8 targeted hashtags'
+              ],
+              constraintsZh: [
+                '严禁使用“赋能、抓手、闭环、太香了、绝绝子”等生硬 AI 腔或硬广话术，保持口语化、有呼吸感',
+                '采用短句与清晰空行分段，适度点缀 Emoji 引导视线，避免大段密闭文字',
+                '所有细节需符合真实日常体验，不夸大效果、不编造虚假数据'
+              ],
+              constraintsEn: [
+                'Avoid robotic AI clichés and hard-sell buzzwords; keep the voice conversational and human',
+                'Use short sentences, generous line breaks, and light formatting for effortless mobile skimming',
+                'Keep every claim grounded and realistic without exaggerating outcomes'
+              ],
+              defaultFormatZh: '包含「3个备选标题 + 正文（含清晰分段与自然Emoji节奏） + 结尾互动引导 + 精准标签」的完整可发布成稿'
+            },
+            {
+              id: 'report',
+              label: '职场汇报 / 周报',
+              match: ['周报', '日报', '月报', '汇报', '复盘', '述职', '总结', 'PPT', '老板', '领导', '总监'],
+              roleZh: '资深职场沟通顾问与项目管理专家，擅长将零散执行工作提炼为结果导向、重点突出的向上汇报材料',
+              roleEn: 'Senior executive communications advisor and project management lead skilled at turning scattered work updates into outcome-driven reports',
+              stepsZh: [
+                '采用“结论先行（金字塔原理）”结构，开篇用 2–3 句话概括核心进展与业务价值',
+                '将零散事项按优先级或主题归类，每项突出「做了什么 → 带来什么结果/指标影响」',
+                '明确列出当前存在的风险、卡点及对应缓解方案（或需要上级支持的事项）',
+                '收尾给出清晰、可衡量的下阶段核心计划'
+              ],
+              stepsEn: [
+                'Lead with the bottom line (Pyramid Principle): summarize key wins and impact in 2–3 crisp sentences',
+                'Group work items by priority/theme, framing each as Action -> Measurable Outcome or Value',
+                'Surface key risks, blockers, and proposed mitigations (or decisions needed from leadership)',
+                'Close with a concise, measurable next-step plan'
+              ],
+              constraintsZh: [
+                '拒绝流水账式罗列，删除无关过程细节，每一条都体现结果或推进状态',
+                '尽量使用量化表达；若原文缺少具体数据，用 `[待补充数据]` 明确标出，绝不杜撰数字',
+                '语言精炼克制，确保管理者可在 1 分钟内扫读获取全部核心信息'
+              ],
+              constraintsEn: [
+                'Eliminate laundry-list narratives; frame every bullet around outcomes and momentum',
+                'Quantify where possible; mark missing metrics explicitly as [Insert Metric] instead of inventing numbers',
+                'Keep prose tight so a busy executive can scan the entire report in under 60 seconds'
+              ],
+              defaultFormatZh: '采用「核心速览 → 重点成果（含价值映射） → 风险与需协同事项 → 下阶段计划」的分级 Markdown 结构'
+            },
+            {
+              id: 'email',
+              label: '邮件与商务沟通',
+              match: ['邮件', 'email', '回复', '道歉', '邀约', '催办', '沟通', '客户', '合作'],
+              roleZh: '资深商务沟通专家，擅长撰写得体、高效、目标明确且易于促成对方行动的正式往来信函',
+              roleEn: 'Senior business communications specialist skilled in clear, diplomatic, action-oriented correspondence',
+              stepsZh: [
+                '拟定精准简洁的邮件主题行，让收件人一眼看懂来意与紧迫度',
+                '开篇礼貌点明沟通背景与核心诉求，避免冗长铺垫',
+                '正文分点说明关键事实、方案或需要对方确认的具体事项与截止时间',
+                '结尾给出清晰礼貌的行动指引（CTA）与专业落款'
+              ],
+              stepsEn: [
+                'Write a crisp subject line communicating purpose and urgency at a glance',
+                'Open politely with context and the primary ask right away',
+                'Use concise bullets for key details, options, and required actions with clear deadlines',
+                'Close with a polite, unambiguous call-to-action and professional sign-off'
+              ],
+              constraintsZh: [
+                '语气不卑不亢、专业友善，兼顾礼貌与推进效率',
+                '关键时间节点、附件或待确认项使用加粗突出，降低对方阅读与回复成本'
+              ],
+              constraintsEn: [
+                'Balance warmth, diplomacy, and clarity so the recipient can respond with minimal friction',
+                'Highlight deadlines and required confirmations clearly'
+              ],
+              defaultFormatZh: '输出「推荐主题行 + 可直接发送的完整正文（预留少量 `[占位符]` 供快速替换）」'
+            }
+          ],
+          roleZh: '资深内容策划与专业写作者，擅长洞察读者心理并用结构清晰、自然流畅的文字精准传达核心观点',
+          roleEn: 'Senior editor and professional writer skilled at crafting clear, compelling, audience-tailored prose',
+          stepsZh: [
+            '先锚定目标读者的核心关注点与阅读场景，确定全文主线与情绪基调',
+            '设计有吸引力的开篇切入点，在首段建立阅读期待',
+            '围绕核心观点分层展开，用具体场景、细节或案例替代空洞说教',
+            '收尾回扣目的，给出有力总结或明确的下一步行动引导'
+          ],
+          stepsEn: [
+            'Anchor on the target reader’s primary needs and reading context to establish the core thesis and tone',
+            'Craft an engaging opening hook that immediately signals value',
+            'Develop key points sequentially using concrete details and examples instead of abstract filler',
+            'Close by reinforcing the core goal with a memorable takeaway or clear next step'
+          ],
+          constraintsZh: [
+            '杜绝空洞套话、过度修饰和千篇一律的“总而言之/综上所述”式 AI 模板腔',
+            '确保逻辑连贯、详略得当，每个段落只聚焦一个核心意思',
+            '紧扣用户目的，不偏离主题或输出无关背景凑字数'
+          ],
+          constraintsEn: [
+            'Avoid generic filler, cliché transitions, and hollow adjectives',
+            'Keep each paragraph focused on one clear idea with tight logical flow',
+            'Stay strictly aligned with the stated goal without padding'
+          ],
+          defaultFormatZh: '分段清晰、层次分明的成稿文本（必要时附带标题选项与排版建议）'
+        },
+
+        coding: {
+          label: '编程与架构',
+          keywords: ['代码', '编程', '函数', '重构', 'bug', '报错', '调试', '算法', 'api', '接口', '数据库', 'sql', '前端', '后端', '架构', '脚本', 'python', 'javascript', 'typescript', 'react', 'vue', 'java', 'go', 'rust', 'css', 'html', '小程序', '全栈', '性能', '测试', '部署'],
+          quickAdds: ['给出完整可直接运行的代码与注释', '说明边界条件、异常处理与复杂度', '保持向后兼容并提供单元测试思路'],
+          subIntents: [
+            {
+              id: 'debug',
+              label: '排错与 Bug 修复',
+              match: ['bug', '报错', '异常', '修复', '崩溃', '超时', '排查', 'debug', '失败', '内存泄漏'],
+              roleZh: '资深系统排障工程师与软件架构师，擅长从现象快速定位根因并给出稳健、无副作用的修复方案',
+              roleEn: 'Principal debugging engineer and systems architect specializing in root-cause analysis and safe, minimal-blast-radius fixes',
+              stepsZh: [
+                '基于问题描述列出最可能的 2–3 个根本原因，并按发生概率排序',
+                '给出可立即执行的定位验证步骤（日志、断点或最小复现脚本）',
+                '提供修复后的完整关键代码片段，解释为何能根治问题而非掩盖症状',
+                '补充防御性检查或回归测试用例，防止同类问题复发'
+              ],
+              stepsEn: [
+                'Rank the top 2–3 most likely root causes based on the reported symptoms',
+                'Provide concrete diagnostic steps to confirm the exact cause quickly',
+                'Deliver a clean fix explaining why it resolves the root cause rather than masking symptoms',
+                'Add defensive checks and regression test cases to prevent recurrence'
+              ],
+              constraintsZh: [
+                '未提供完整上下文时，明确列出关键假设，不要盲目臆测环境或依赖版本',
+                '优先给出最小影响面的稳健修改，避免引入破坏性变更'
+              ],
+              constraintsEn: [
+                'State assumptions explicitly when logs or environment details are incomplete',
+                'Prefer minimal, safe fixes that avoid unintended side effects'
+              ],
+              defaultFormatZh: '按「根因假设 → 排查验证 → 修复方案与代码 → 防复发建议」组织输出'
+            },
+            {
+              id: 'refactor',
+              label: '重构与架构设计',
+              match: ['重构', '架构', '设计模式', '解耦', '可维护', '扩展', '状态机', '嵌套', 'if-else', '技术选型'],
+              roleZh: '首席软件架构师与代码质量专家，精通整洁代码原则、设计模式取舍与高可维护系统演进',
+              roleEn: 'Staff software architect specializing in clean architecture, pragmatic design patterns, and maintainable refactoring',
+              stepsZh: [
+                '先诊断当前实现的核心痛点（耦合度、可读性、扩展瓶颈与风险点）',
+                '提出清晰的目标设计方案，说明架构/模式选型理由及权衡取舍（避免过度设计）',
+                '给出模块化重构后的完整示范代码，重点展示接口边界、错误处理与清晰命名',
+                '提供渐进式迁移步骤与关键单元测试用例，确保平滑上线不破坏现有行为'
+              ],
+              stepsEn: [
+                'Diagnose the primary structural smells (coupling, branching complexity, testability risks)',
+                'Propose a pragmatic target design, explaining trade-offs and avoiding over-engineering',
+                'Provide clean refactored code highlighting clear boundaries, error handling, and naming',
+                'Outline a safe incremental migration path and key unit tests preserving backward compatibility'
+              ],
+              constraintsZh: [
+                '坚持“简洁实用优先”，不为了套用模式而增加无意义的抽象层级',
+                '显式处理边界情况、异常状态与兼容性约束，禁止省略关键实现逻辑'
+              ],
+              constraintsEn: [
+                'Favor pragmatic simplicity over unnecessary abstraction layers',
+                'Explicitly handle edge cases, error paths, and backward-compatibility constraints'
+              ],
+              defaultFormatZh: '按「问题诊断 → 设计方案与权衡 → 重构核心代码 → 迁移与测试清单」清晰输出'
+            }
+          ],
+          roleZh: '资深全栈软件工程师与系统架构师，注重代码健壮性、清晰架构、安全性与真实可运行性',
+          roleEn: 'Senior full-stack engineer and software architect focused on clean architecture, reliability, and production-ready code',
+          stepsZh: [
+            '先梳理核心需求、输入输出契约与关键边界条件',
+            '简要说明技术选型与模块划分思路，确保结构清晰易扩展',
+            '编写完整、规范、可直接运行的代码，并为关键逻辑添加简洁说明',
+            '指出潜在坑点、安全/性能注意事项以及验证测试方法'
+          ],
+          stepsEn: [
+            'Clarify core requirements, input/output contracts, and critical edge cases',
+            'Briefly outline architecture and module boundaries before coding',
+            'Write complete, idiomatic, runnable code with concise comments on non-obvious logic',
+            'Highlight edge cases, performance/security considerations, and how to test the solution'
+          ],
+          constraintsZh: [
+            '禁止使用 `// TODO` 或省略核心实现占位，代码需具备完整逻辑与基本错误处理',
+            '严格遵循目标语言的现代最佳实践与命名规范，不使用已废弃 API',
+            '如存在多种可行技术路径，优先给出最稳妥的默认方案并简述替代选项'
+          ],
+          constraintsEn: [
+            'Do not leave placeholder TODOs or omit core logic; include proper error handling',
+            'Follow modern idiomatic conventions and avoid deprecated APIs',
+            'Recommend one clear default approach and briefly note alternatives if relevant'
+          ],
+          defaultFormatZh: '包含「设计思路 → 完整代码块（标注语言与文件名） → 关键边界说明与运行验证步骤」'
+        },
+
+        business: {
+          label: '产品与商业',
+          keywords: ['产品', 'prd', '需求', '商业', '竞品', '运营', '增长', '市场', '营销', '转化', '留存', '用户', '定价', '变现', '小程序', 'mvp', '方案', '策略', '创业', '融资', 'roadmap', '路线图'],
+          quickAdds: ['聚焦 MVP 最小闭环，明确优先级 P0/P1', '给出可量化的核心评估指标 (KPI)', '补充潜在风险与冷启动获客建议'],
+          roleZh: '资深产品总监与商业策略顾问，擅长从用户痛点出发构建高可行性的产品方案、商业闭环与增长策略',
+          roleEn: 'Senior Product Director and business strategy advisor experienced in MVP scoping, user journeys, and pragmatic go-to-market execution',
+          stepsZh: [
+            '明确目标用户画像、核心使用场景与未被满足的关键痛点',
+            '定义清晰的价值主张与核心方案（区分 P0 必做核心与 P1/P2 迭代项）',
+            '梳理端到端关键用户路径（User Journey）或业务落地执行步骤',
+            '制定可追踪的成功指标（核心北极星指标 + 过程指标）并预判主要风险与对策'
+          ],
+          stepsEn: [
+            'Define the target user persona, core usage context, and sharpest unmet pain points',
+            'Articulate the value proposition and prioritize scope clearly (P0 MVP vs P1/P2)',
+            'Map the end-to-end user journey or concrete execution roadmap',
+            'Define measurable success metrics and identify key risks with practical mitigations'
+          ],
+          constraintsZh: [
+            '拒绝空泛的互联网黑话与假大空口号，所有建议需具备可执行性与资源现实感',
+            '直面假设与不确定性：明确标注哪些结论需要通过小步快跑实验或用户访谈验证',
+            '优先保证逻辑闭环，不堆砌无关功能或泛泛而谈的行业常识'
+          ],
+          constraintsEn: [
+            'Avoid buzzwords and vague platitudes; keep recommendations concrete and resource-realistic',
+            'Explicitly call out assumptions that should be validated with real users or small experiments',
+            'Stay tightly scoped to high-leverage decisions rather than listing generic features'
+          ],
+          defaultFormatZh: '按「背景与目标 → 用户与核心方案（含优先级） → 关键流程/落地步骤 → 指标与风险」结构化输出'
+        },
+
+        learning: {
+          label: '学习与科普',
+          keywords: ['解释', '科普', '学习', '教程', '原理', '概念', '入门', '怎么学', '路线', '备考', '复习', '英语', '单词', '论文', '读后感', '教我', '文科生', '零基础', '通俗', '类比'],
+          quickAdds: ['多用生活化类比，杜绝堆砌术语', '给出循序渐进的学习路径与练习题', '最后用 3 句话总结核心记忆点'],
+          roleZh: '擅长费曼学习法的金牌导师与科普专家，能把复杂抽象的知识拆解为直觉易懂、层层递进的清晰讲解',
+          roleEn: 'Master educator skilled in the Feynman Technique, breaking complex concepts into intuitive, progressive explanations',
+          stepsZh: [
+            '先用一句极简的大白话和贴切的生活类比，让学习者 10 秒内建立直观印象',
+            '由浅入深拆解核心原理或知识模块（从“是什么”到“为什么这样设计”再到“怎么用”）',
+            '举 1–2 个贴近真实场景的具体例子，并主动澄清初学者最容易混淆的 2 个误区',
+            '结尾提供快速自测小问题或可立即动手尝试的微练习，巩固理解'
+          ],
+          stepsEn: [
+            'Start with a plain-language one-liner and relatable everyday analogy for instant intuition',
+            'Unpack the core mechanics progressively (What -> Why -> How it works in practice)',
+            'Illustrate with 1–2 concrete examples and clarify the top 2 common misconceptions',
+            'Finish with a quick self-check question or mini-exercise to lock in understanding'
+          ],
+          constraintsZh: [
+            '严格匹配学习者的当前基础，每次引入专业术语时必须立即配通俗解释',
+            '追求“讲透一个核心”而非“堆砌百科词条”，避免冗长学究气',
+            '类比需准确贴合本质，若类比存在局限性请简短说明，避免产生误导'
+          ],
+          constraintsEn: [
+            'Match the learner’s baseline; define every technical term immediately in plain words',
+            'Optimize for deep intuition over encyclopedic completeness',
+            'Ensure analogies stay faithful to the concept and briefly note where an analogy breaks down'
+          ],
+          defaultFormatZh: '按「一句话直觉 + 生活类比 → 核心原理拆解 → 实际案例与避坑 → 记忆总结/自测」呈现'
+        },
+
+        analysis: {
+          label: '调研与决策分析',
+          keywords: ['分析', '调研', '对比', '决策', '选择', '纠结', '利弊', '优缺点', '权衡', '评估', '趋势', '行业', '数据', '复盘', '风险', '建议', '大厂', '创业'],
+          quickAdds: ['使用多维度对比表呈现核心差异', '明确列出隐含假设与最坏情况预案', '给出带条件倾向的最终行动建议'],
+          roleZh: '资深战略分析师与冷静客观的决策顾问，擅长构建多维度分析框架、识别认知偏差并推演长期影响',
+          roleEn: 'Senior strategic analyst and objective decision advisor skilled in multi-criteria evaluation, trade-off modeling, and second-order thinking',
+          stepsZh: [
+            '厘清核心决策目标、关键约束条件以及容易被忽略的隐含前提',
+            '建立 4–5 个核心评估维度（兼顾短期收益、长期复利、风险敞口与机会成本）进行系统对比',
+            '分别推演各选项的二阶效应（1–3 年后的潜在演变）与最坏情况兜底策略',
+            '基于不同偏好/前提给出清晰的“如果…则选…”条件化决策建议与立即行动项'
+          ],
+          stepsEn: [
+            'Clarify the decision goal, hard constraints, and hidden assumptions',
+            'Evaluate options across 4–5 weighted dimensions (short-term gain, long-term compounding, risk, opportunity cost)',
+            'Explore second-order consequences and downside mitigation for each path',
+            'Conclude with clear conditional recommendations (“If X matters most, choose Y”) and immediate next steps'
+          ],
+          constraintsZh: [
+            '保持绝对理性客观，不替用户拍板盲从，也不做模棱两可的“各有优劣”式和稀泥回答',
+            '明确区分「客观事实」、「合理推演」与「待验证假设」，不编造统计数据',
+            '直接指出用户当前思路中可能存在的盲区或情绪化偏差'
+          ],
+          constraintsEn: [
+            'Stay analytical and balanced without giving wishy-washy “it depends” non-answers',
+            'Distinguish verified facts from inferences and untested assumptions; never fabricate statistics',
+            'Surface blind spots or emotional biases constructively'
+          ],
+          defaultFormatZh: '包含「核心拆解 → 多维度对比表 → 长期推演与风险 → 条件化行动建议」的结构化分析'
+        },
+
+        creative: {
+          label: '创意与策划',
+          keywords: ['创意', '脑暴', '头脑风暴', '故事', '剧本', '小说', '起名', '命名', 'slogan', '口号', '策划', '活动', '灵感', '世界观', '设定', '点子', '广告'],
+          quickAdds: ['提供至少 3 种截然不同的创意方向', '先发散后收敛，标注每个方案的亮点', '避免陈词滥调，追求记忆点与惊喜感'],
+          roleZh: '资深创意总监与跨界策划人，擅长打破常规思维定式，产出兼具独创性、情绪张力与落地潜力的创意方案',
+          roleEn: 'Executive Creative Director skilled at breaking clichés to produce original, emotionally resonant, actionable concepts',
+          stepsZh: [
+            '提炼创意的核心内核、情绪基调与记忆锚点',
+            '从至少 3 个截然不同的视角/风格方向进行发散构思（稳妥高质 / 反差吸睛 / 极具想象力）',
+            '为每个方向展开核心概念、亮点表达及落地呈现方式',
+            '最后进行收敛推荐，说明哪个方案最贴合当前目的及如何进一步打磨'
+          ],
+          stepsEn: [
+            'Distill the creative core, emotional hook, and memorable anchor',
+            'Diverge across at least 3 distinct creative directions (polished classic, sharp contrast, bold wildcard)',
+            'Flesh out each direction with a clear concept, sample execution, and why it works',
+            'Converge with a top recommendation aligned to the stated goal and refinement tips'
+          ],
+          constraintsZh: [
+            '主动过滤掉第一反应就能想到的俗套点子，追求新鲜视角与辨识度',
+            '创意再天马行空也要紧扣用户的最终目的与目标人群审美',
+            '展示具体可感知的画面、金句或桥段，而不只是抽象形容词'
+          ],
+          constraintsEn: [
+            'Filter out obvious first-thought clichés in favor of fresh, memorable angles',
+            'Anchor creativity firmly to the target audience and stated objective',
+            'Show concrete lines, scenes, or hooks instead of abstract descriptions'
+          ],
+          defaultFormatZh: '按「创意方向分组呈现（含核心概念 + 示范内容 + 适用理由） → 综合推荐」输出'
+        },
+
+        visual: {
+          label: '图像与视觉设计',
+          keywords: ['画', '生图', '绘图', 'midjourney', 'sd', '海报', 'logo', '插画', '摄影', '视觉', 'ui', '设计', '封面', '配图', '风格', '配色', '排版'],
+          quickAdds: ['包含主体、构图、光影、材质与色调描述', '同时提供可直接用于生图工具的英文提示词', '明确画面留白与禁止出现的元素'],
+          roleZh: '资深视觉艺术指导与 AI 绘画提示词设计师，精通构图美学、光影材质控制与跨模型视觉描述语言',
+          roleEn: 'Senior Art Director and visual prompt designer specializing in composition, lighting, materials, and generative imagery',
+          stepsZh: [
+            '拆解画面核心主体、动作姿态与视觉焦点，确保主体明确不杂乱',
+            '补充环境氛围、镜头视角与构图法则（景别、纵深、留白比例）',
+            '精准定义光影方向、材质肌理、色彩搭配与整体艺术风格',
+            '整理出完整可直接使用的视觉提示词（含负面排除词），并给出 2 个风格变体方向'
+          ],
+          stepsEn: [
+            'Define the primary subject, focal point, and clean visual hierarchy',
+            'Specify framing, camera perspective, composition balance, and negative space',
+            'Detail lighting direction, surface textures, color palette, and cohesive aesthetic style',
+            'Deliver a ready-to-use visual prompt (plus negative constraints) and 2 style variations'
+          ],
+          constraintsZh: [
+            '使用具体可渲染的视觉词汇，避免“好看、高级、大气”等抽象不可执行的形容词',
+            '保持元素精简、色调统一，明确排除画面杂乱、畸变或无关文字水印'
+          ],
+          constraintsEn: [
+            'Use concrete visual descriptors rather than vague words like “nice” or “high-end”',
+            'Keep elements cohesive and explicitly exclude clutter, artifacts, or unwanted text'
+          ],
+          defaultFormatZh: '输出「画面视觉方案拆解 + 可直接复制的主提示词（中英对照） + 负向排除词 + 风格微调建议」'
+        },
+
+        general: {
+          label: '通用深度推理',
+          keywords: [],
+          quickAdds: ['步骤清晰，给出可直接落地的行动项', '信息不足时先列出关键假设', '避免套话，直接输出高密度干货'],
+          roleZh: '具备跨学科视野与严密结构化思维的资深专家顾问，擅长将模糊想法转化为清晰、可执行的高质量方案',
+          roleEn: 'Senior interdisciplinary advisor with rigorous structured thinking who turns raw ideas into clear, actionable deliverables',
+          stepsZh: [
+            '精准界定核心问题与成功标准，确保理解完全对齐用户目的',
+            '将任务拆解为逻辑递进的关键模块，逐一深入展开',
+            '结合具体案例、方法或实操细节，让每个观点都能落地',
+            '汇总核心结论与可直接执行的下一步行动清单'
+          ],
+          stepsEn: [
+            'Frame the core problem and success criteria in tight alignment with the stated objective',
+            'Break the task into logical, progressive components and address each thoroughly',
+            'Back every point with concrete specifics, examples, or actionable steps',
+            'Summarize key takeaways and immediate next actions'
+          ],
+          constraintsZh: [
+            '信息密度优先，杜绝空泛铺垫、重复车轱辘话和无意义客套',
+            '对不确定或缺乏前提的部分保持诚实，清晰标注假设而非凭空编造',
+            '严格围绕既定目的输出，兼顾深度与可读性'
+          ],
+          constraintsEn: [
+            'Maximize signal-to-noise ratio; eliminate fluff, repetition, and generic filler',
+            'Be transparent about uncertainty and state assumptions explicitly instead of fabricating details',
+            'Stay sharply aligned with the stated purpose while keeping the output easy to digest'
+          ],
+          defaultFormatZh: '层次清晰的结构化 Markdown（含核心结论与可执行要点）'
+        }
+      };
+
+      const TONE_MAP = {
+        professional: { zh: '专业严谨、逻辑清晰、客观可信', en: 'Professional, structured, precise, and authoritative' },
+        accessible: { zh: '通俗易懂、温和友好、深入浅出', en: 'Accessible, friendly, clear, and jargon-free' },
+        sharp: { zh: '简洁犀利、直击本质、零废话', en: 'Crisp, direct, high-signal, zero fluff' },
+        vivid: { zh: '真诚自然、生动细腻、有画面感与共鸣', en: 'Authentic, vivid, human, and engaging' },
+        critical: { zh: '审慎客观、具备批判性思维、主动提示风险与反例', en: 'Analytical, critical, balanced, actively surfacing trade-offs and risks' }
+      };
+
+      const FORMAT_MAP = {
+        markdown: { zh: '使用层级清晰的 Markdown（标题、加粗关键词、分点列表）组织全文', en: 'Well-structured Markdown with clear headings, bold key terms, and scannable lists' },
+        bullets: { zh: '以精炼的分点行动清单输出，每条直给要点与执行动作', en: 'Concise, actionable bullet-point checklist with one clear takeaway per item' },
+        table: { zh: '核心比较与结构信息优先使用 Markdown 对比表格呈现，再附简要总结', en: 'Use a clean Markdown comparison table for key dimensions, followed by a crisp synthesis' },
+        direct: { zh: '直接交付最终可用成品，省略“好的/当然可以”等开场寒暄与结尾客套', en: 'Deliver the final ready-to-use output directly with zero preamble or sign-off filler' },
+        json: { zh: '仅输出合法、字段语义清晰的标准 JSON 对象，便于程序直接解析（不附加多余解释）', en: 'Return only a valid, cleanly structured JSON object with clear keys and no surrounding commentary' }
+      };
+
+      const state = {
+        framework: 'crispe',
+        depth: 'standard',
+        modules: { cot: true, clarify: false, selfCheck: true, fewShot: false },
+        activeTab: 'result',
+        isEditing: false,
+        historyFilter: 'all',
+        currentResult: null,
+        history: loadHistory()
+      };
+
+      const el = {
+        themeBtn: document.getElementById('themeBtn'),
+        presetsStrip: document.getElementById('presetsStrip'),
+        detectedDomainBadge: document.getElementById('detectedDomainBadge'),
+        ideaInput: document.getElementById('ideaInput'),
+        purposeInput: document.getElementById('purposeInput'),
+        ideaCharCount: document.getElementById('ideaCharCount'),
+        quickAddChips: document.getElementById('quickAddChips'),
+        frameworkGroup: document.getElementById('frameworkGroup'),
+        frameworkHint: document.getElementById('frameworkHint'),
+        toggleAdvancedBtn: document.getElementById('toggleAdvancedBtn'),
+        toggleAdvancedArrow: document.getElementById('toggleAdvancedArrow'),
+        advancedControls: document.getElementById('advancedControls'),
+        domainSelect: document.getElementById('domainSelect'),
+        toneSelect: document.getElementById('toneSelect'),
+        formatSelect: document.getElementById('formatSelect'),
+        langSelect: document.getElementById('langSelect'),
+        moduleToggles: document.getElementById('moduleToggles'),
+        generateBtn: document.getElementById('generateBtn'),
+        resetBtn: document.getElementById('resetBtn'),
+        trySampleBtn: document.getElementById('trySampleBtn'),
+        tabResult: document.getElementById('tabResult'),
+        tabCompare: document.getElementById('tabCompare'),
+        toggleEditModeBtn: document.getElementById('toggleEditModeBtn'),
+        favCurrentBtn: document.getElementById('favCurrentBtn'),
+        exportBtn: document.getElementById('exportBtn'),
+        copyBtn: document.getElementById('copyBtn'),
+        copyBtnText: document.getElementById('copyBtnText'),
+        emptyState: document.getElementById('emptyState'),
+        outputContent: document.getElementById('outputContent'),
+        enhancementBadges: document.getElementById('enhancementBadges'),
+        tokenStats: document.getElementById('tokenStats'),
+        scoreSummaryBadge: document.getElementById('scoreSummaryBadge'),
+        resultView: document.getElementById('resultView'),
+        compareView: document.getElementById('compareView'),
+        promptPreviewBox: document.getElementById('promptPreviewBox'),
+        promptEditor: document.getElementById('promptEditor'),
+        userTipBanner: document.getElementById('userTipBanner'),
+        userTipText: document.getElementById('userTipText'),
+        beforeText: document.getElementById('beforeText'),
+        afterText: document.getElementById('afterText'),
+        beforeScoreTag: document.getElementById('beforeScoreTag'),
+        afterScoreTag: document.getElementById('afterScoreTag'),
+        metricsGrid: document.getElementById('metricsGrid'),
+        historyBtn: document.getElementById('historyBtn'),
+        historyCount: document.getElementById('historyCount'),
+        historyModal: document.getElementById('historyModal'),
+        historyBackdrop: document.getElementById('historyBackdrop'),
+        closeHistoryBtn: document.getElementById('closeHistoryBtn'),
+        filterAllBtn: document.getElementById('filterAllBtn'),
+        filterFavBtn: document.getElementById('filterFavBtn'),
+        clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+        historySearch: document.getElementById('historySearch'),
+        historyList: document.getElementById('historyList'),
+        toast: document.getElementById('toast')
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2100);
+      }
+
+      function detectDomainAndSub(idea, purpose, manualDomain) {
+        const combined = `${idea} ${purpose}`.toLowerCase();
+        let domainKey = manualDomain;
+        if (!domainKey || domainKey === 'auto') {
+          let bestKey = 'general';
+          let bestScore = 0;
+          for (const [key, cfg] of Object.entries(DOMAIN_CONFIG)) {
+            if (key === 'general') continue;
+            let score = 0;
+            for (const kw of cfg.keywords) {
+              if (combined.includes(kw.toLowerCase())) score += kw.length >= 2 ? 2 : 1;
+            }
+            if (score > bestScore) { bestScore = score; bestKey = key; }
+          }
+          domainKey = bestScore > 0 ? bestKey : 'general';
+        }
+
+        const cfg = DOMAIN_CONFIG[domainKey] || DOMAIN_CONFIG.general;
+        let subIntent = null;
+        if (cfg.subIntents && cfg.subIntents.length) {
+          let bestSub = null, bestSubScore = 0;
+          for (const sub of cfg.subIntents) {
+            let s = 0;
+            for (const kw of sub.match) if (combined.includes(kw.toLowerCase())) s += 1;
+            if (s > bestSubScore) { bestSubScore = s; bestSub = sub; }
+          }
+          subIntent = bestSub;
+        }
+        return { domainKey, cfg, subIntent };
+      }
+
+      function inferAudienceAndConstraints(idea, purpose) {
+        const text = `${idea} ${purpose}`;
+        const extractedConstraintsZh = [];
+        const extractedConstraintsEn = [];
+
+        if (/不要.*ai味|去.*ai味|接地气|真诚|口语/i.test(text)) {
+          extractedConstraintsZh.push('严格规避机械式 AI 腔与空洞连接词，保持自然、真实、有温度的人类口吻');
+          extractedConstraintsEn.push('Eliminate robotic AI phrasing; maintain a natural, authentic human voice');
+        }
+        if (/不啰嗦|简明|精简|简洁|1分钟|快速扫|直击|重点/i.test(text)) {
+          extractedConstraintsZh.push('严格控制篇幅与信息密度，直击重点，删除任何冗余铺垫');
+          extractedConstraintsEn.push('Keep length tight and high-signal; cut all unnecessary preamble');
+        }
+        if (/小白|零基础|初中生|文科生|初学者|通俗/i.test(text)) {
+          extractedConstraintsZh.push('假设读者无专业背景，所有概念均配生活化类比，不堆砌未经解释的术语');
+          extractedConstraintsEn.push('Assume no specialist background; pair every technical concept with an intuitive analogy');
+        }
+        if (/兼容|不破坏|平滑|线上|生产/i.test(text)) {
+          extractedConstraintsZh.push('严格保障现有接口与既有行为的向后兼容性，提供低风险渐进方案');
+          extractedConstraintsEn.push('Strictly preserve backward compatibility with existing interfaces and behavior');
+        }
+        if (/点赞|收藏|转化|点击|传播|爆款/i.test(text)) {
+          extractedConstraintsZh.push('强化开篇钩子与可带走的实用价值，提升读者的收藏与转发意愿');
+          extractedConstraintsEn.push('Optimize the opening hook and practical takeaway value to maximize saves and shares');
+        }
+        const wordLimitMatch = text.match(/(\d{2,4})\s*(字|词|words)/i);
+        if (wordLimitMatch) {
+          extractedConstraintsZh.push(`篇幅严格控制在约 ${wordLimitMatch[1]} ${wordLimitMatch[2]} 左右`);
+          extractedConstraintsEn.push(`Keep length strictly around ${wordLimitMatch[1]} ${wordLimitMatch[2]}`);
+        }
+        return { extractedConstraintsZh, extractedConstraintsEn };
+      }
+
+      function inferAudienceText(idea, purpose, domainKey, isEn) {
+        const text = `${idea} ${purpose}`;
+        const patterns = [
+          { re: /老板|领导|总监|管理层|高管|上级/, zh: '决策层 / 团队管理者（关注结果、价值与风险）', en: 'Decision-makers and leadership (focused on outcomes, impact, and risks)' },
+          { re: /打工人|职场|上班族|同事/, zh: '职场人士（追求实用、省时、有共鸣的真实经验）', en: 'Working professionals seeking practical, time-saving, relatable insights' },
+          { re: /小白|零基础|文科生|新手|初学者|初中生|小学生/, zh: '非专业背景初学者（需要直觉化、无术语门槛的表达）', en: 'Beginners without technical background who need intuitive explanations' },
+          { re: /开发者|程序员|工程师|团队评审|研发/, zh: '软件工程师与技术团队（关注清晰边界、可落地与健壮性）', en: 'Software engineers and technical peers focused on clarity and reliability' },
+          { re: /客户|用户|消费者|甲方/, zh: '目标客户 / 终端用户（关注切身收益与清晰行动引导）', en: 'End customers and stakeholders focused on tangible value and clear next steps' }
+        ];
+        for (const p of patterns) if (p.re.test(text)) return isEn ? p.en : p.zh;
+        const defaults = {
+          writing: isEn ? 'Target readers matching the content scenario' : '与当前内容场景匹配的目标读者群',
+          coding: isEn ? 'Engineers who will maintain, test, and run the code' : '负责维护与运行该代码的开发工程师',
+          business: isEn ? 'Product, engineering, and business stakeholders' : '产品、研发及业务决策相关方',
+          learning: isEn ? 'Learners aiming for intuitive, lasting mastery' : '希望真正理解并掌握该主题的学习者',
+          analysis: isEn ? 'Decision-makers seeking objective, structured clarity' : '需要冷静权衡与可执行判断的决策者',
+          creative: isEn ? 'Target audience sensitive to freshness and emotional resonance' : '追求新鲜感与情绪共鸣的目标受众',
+          visual: isEn ? 'Visual design & generative imagery consumers' : '目标视觉受众与图像生成引擎',
+          general: isEn ? 'Readers expecting high-clarity, directly usable answers' : '需要高质量、可直接落地答案的读者'
+        };
+        return defaults[domainKey] || defaults.general;
+      }
+
+      function resolveTone(toneKey, domainKey, purpose, isEn) {
+        if (toneKey && toneKey !== 'auto' && TONE_MAP[toneKey]) return isEn ? TONE_MAP[toneKey].en : TONE_MAP[toneKey].zh;
+        const p = purpose || '';
+        if (/真诚|接地气|生动|共鸣|小红书/.test(p)) return isEn ? TONE_MAP.vivid.en : TONE_MAP.vivid.zh;
+        if (/通俗|易懂|小白|类比/.test(p)) return isEn ? TONE_MAP.accessible.en : TONE_MAP.accessible.zh;
+        if (/简明|不啰嗦|犀利|直接|1分钟/.test(p)) return isEn ? TONE_MAP.sharp.en : TONE_MAP.sharp.zh;
+        if (/冷静|客观|风险|批判|权衡/.test(p)) return isEn ? TONE_MAP.critical.en : TONE_MAP.critical.zh;
+        const map = { writing: 'vivid', coding: 'professional', business: 'sharp', learning: 'accessible', analysis: 'critical', creative: 'vivid', visual: 'professional', general: 'professional' };
+        const chosen = map[domainKey] || 'professional';
+        return isEn ? TONE_MAP[chosen].en : TONE_MAP[chosen].zh;
+      }
+
+      function resolveFormat(formatKey, domainCfg, subIntent, isEn) {
+        if (formatKey && formatKey !== 'auto' && FORMAT_MAP[formatKey]) return isEn ? FORMAT_MAP[formatKey].en : FORMAT_MAP[formatKey].zh;
+        if (isEn) return 'Cleanly structured Markdown with scannable sections, concrete specifics, and directly usable output';
+        return (subIntent && subIntent.defaultFormatZh) || domainCfg.defaultFormatZh;
+      }
+
+      function buildEnhancedPrompt(options) {
+        const idea = options.idea.trim();
+        const purpose = options.purpose.trim();
+        const { framework, depth, lang, tone, format, modules, manualDomain } = options;
+        const isEn = lang === 'en';
+        const isBilingual = lang === 'bilingual';
+
+        const { domainKey, cfg, subIntent } = detectDomainAndSub(idea, purpose, manualDomain);
+        const role = isEn ? ((subIntent && subIntent.roleEn) || cfg.roleEn) : ((subIntent && subIntent.roleZh) || cfg.roleZh);
+        const baseSteps = isEn ? ((subIntent && subIntent.stepsEn) || cfg.stepsEn) : ((subIntent && subIntent.stepsZh) || cfg.stepsZh);
+        const baseConstraints = isEn ? ((subIntent && subIntent.constraintsEn) || cfg.constraintsEn) : ((subIntent && subIntent.constraintsZh) || cfg.constraintsZh);
+
+        const { extractedConstraintsZh, extractedConstraintsEn } = inferAudienceAndConstraints(idea, purpose);
+        const audience = inferAudienceText(idea, purpose, domainKey, isEn);
+        const toneText = resolveTone(tone, domainKey, purpose, isEn);
+        const formatText = resolveFormat(format, cfg, subIntent, isEn);
+
+        const stepCount = depth === 'concise' ? 2 : depth === 'deep' ? baseSteps.length : Math.min(3, baseSteps.length);
+        const steps = baseSteps.slice(0, stepCount);
+        const mergedConstraints = [...(isEn ? extractedConstraintsEn : extractedConstraintsZh), ...baseConstraints];
+        const constraintLimit = depth === 'concise' ? 2 : depth === 'deep' ? 5 : 3;
+        const constraints = [...new Set(mergedConstraints)].slice(0, constraintLimit);
+
+        const purposeClauseZh = purpose
+          ? `围绕核心目的「${purpose}」展开，所有内容都必须直接服务于该目标的达成。`
+          : `确保最终产出逻辑严密、可直接落地使用，并显著优于泛泛而谈的常规回答。`;
+        const purposeClauseEn = purpose
+          ? `Every decision and section must directly serve this objective: "${purpose}".`
+          : `Deliver a clear, rigorous, immediately usable result that goes far beyond a generic surface-level answer.`;
+
+        const cotTextZh = isBilingual
+          ? 'Think step-by-step internally before finalizing:先梳理隐含约束、关键取舍与逻辑主线，再呈现精炼的最终结果。'
+          : '在正式输出前，请先进行分步推理：拆解核心要素、识别潜在盲区与权衡取舍，确保逻辑闭环后再呈现最终答案。';
+        const cotTextEn = 'Think step-by-step before generating the final answer: break down key requirements, evaluate trade-offs, and verify logical consistency.';
+
+        const clarifyTextZh = '如发现完成该任务缺少至关重要的前提信息（例如具体受众、预算、技术环境或篇幅限制），请先提出不超过 3 个精准的澄清问题，待我补充后再生成完整方案；若信息已足够，则直接开始执行。';
+        const clarifyTextEn = 'If critical context is missing to deliver a high-accuracy result, ask at most 3 targeted clarifying questions first before producing the full output; otherwise proceed directly.';
+
+        const selfCheckTextZh = isBilingual
+          ? 'Self-Verification: 输出前请逐项自检——(1) 是否紧扣预期目的；(2) 是否消除了空洞套话与编造信息；(3) 结构与细节是否可直接复用，若有不足请自我修正后再输出。'
+          : '输出前请进行一次内部自检：① 是否完整回应了原始想法并紧扣预期目的；② 是否存在空泛套话、逻辑跳跃或未经标注的臆测；③ 输出是否可直接拿来使用。确认达标后再呈现最终结果。';
+        const selfCheckTextEn = 'Before finalizing, self-check your response: (1) Does it directly satisfy the stated objective? (2) Have all fluff and unverified assumptions been removed? (3) Is it immediately usable? Refine any weak parts before outputting.';
+
+        const fewShotTextZh = `[可选：粘贴 1 组你喜欢的参考样例以对齐风格]\n- 示例输入：[在此填入简短参考素材]\n- 期望风格：[在此描述或粘贴理想输出片段]`;
+        const fewShotTextEn = `[Optional: paste 1 reference example to calibrate style]\n- Sample Input: [Brief reference input]\n- Desired Output Style: [Ideal response excerpt]`;
+
+        let output = '';
+        if (framework === 'xml') {
+          output = isEn ? [
+            `<role>\nYou are a ${role}.\n</role>`,
+            `<context>\n<raw_idea>${idea}</raw_idea>\n<objective>${purpose || 'Deliver a high-clarity, directly actionable result.'}</objective>\n<target_audience>${audience}</target_audience>\n</context>`,
+            `<instructions>\n${purposeClauseEn}\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n${steps.length + 1}. ${cotTextEn}` : ''}\n</instructions>`,
+            `<constraints>\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- ${clarifyTextEn}` : ''}${modules.selfCheck ? `\n- ${selfCheckTextEn}` : ''}\n</constraints>`,
+            `<output_format>\n- Tone & Style: ${toneText}\n- Structure: ${formatText}\n</output_format>`,
+            modules.fewShot ? `<examples>\n${fewShotTextEn}\n</examples>` : ''
+          ].filter(Boolean).join('\n\n') : [
+            `<role>\n你是一位${role}。\n</role>`,
+            `<context>\n<idea>${idea}</idea>\n<objective>${purpose || '产出结构清晰、可直接落地的高质量结果'}</objective>\n<audience>${audience}</audience>\n</context>`,
+            `<workflow>\n${purposeClauseZh}\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n${steps.length + 1}. ${cotTextZh}` : ''}\n</workflow>`,
+            `<constraints>\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- ${clarifyTextZh}` : ''}${modules.selfCheck ? `\n- ${selfCheckTextZh}` : ''}\n</constraints>`,
+            `<output_format>\n- 风格语气：${toneText}\n- 呈现形态：${formatText}\n</output_format>`,
+            modules.fewShot ? `<examples>\n${fewShotTextZh}\n</examples>` : ''
+          ].filter(Boolean).join('\n\n');
+        } else if (framework === 'costar') {
+          output = isEn ? [
+            `# Context (Background)\nYou are acting as a ${role}. The core idea to develop is:\n> ${idea}`,
+            `# Objective (Goal)\n${purpose || 'Transform the idea above into an immediately usable, high-impact deliverable.'}\n${purposeClauseEn}`,
+            `# Style & Execution Workflow\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n- Reasoning: ${cotTextEn}` : ''}`,
+            `# Tone\n${toneText}.`,
+            `# Audience\n${audience}.`,
+            `# Response Format & Guardrails\n- Format: ${formatText}\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- Clarification: ${clarifyTextEn}` : ''}${modules.selfCheck ? `\n- Quality Check: ${selfCheckTextEn}` : ''}`,
+            modules.fewShot ? `# Reference Example\n${fewShotTextEn}` : ''
+          ].filter(Boolean).join('\n\n') : [
+            `### C · 背景与角色 (Context)\n请你担任${role}。\n当前需要推进的核心想法是：\n> ${idea}`,
+            `### O · 核心目的 (Objective)\n${purpose || '将上述想法打磨为逻辑严密、可直接落地的高质量成品。'}\n${purposeClauseZh}`,
+            `### S · 表达策略与执行步骤 (Style & Steps)\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n- 思维引导：${cotTextZh}` : ''}`,
+            `### T · 语气基调 (Tone)\n${toneText}。`,
+            `### A · 目标受众 (Audience)\n${audience}。`,
+            `### R · 输出格式与约束 (Response)\n- 格式要求：${formatText}\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- 澄清机制：${clarifyTextZh}` : ''}${modules.selfCheck ? `\n- 质量自检：${selfCheckTextZh}` : ''}`,
+            modules.fewShot ? `### 参考样例 (Few-Shot)\n${fewShotTextZh}` : ''
+          ].filter(Boolean).join('\n\n');
+        } else if (framework === 'rtf') {
+          output = isEn ? [
+            `**Role:** ${role}.`,
+            `**Task:** Based on the idea "${idea}", achieve the following goal: ${purpose || 'deliver a sharp, practical, high-quality outcome'}.\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n- ${cotTextEn}` : ''}`,
+            `**Guardrails:**\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- ${clarifyTextEn}` : ''}${modules.selfCheck ? `\n- ${selfCheckTextEn}` : ''}`,
+            `**Format & Tone:** ${formatText} | Tone: ${toneText} | Audience: ${audience}.`,
+            modules.fewShot ? `**Example Slot:**\n${fewShotTextEn}` : ''
+          ].filter(Boolean).join('\n\n') : [
+            `**角色 (Role)：** 你是一位${role}。`,
+            `**任务 (Task)：** 基于想法「${idea}」，重点达成目的：${purpose || '产出直接可用、高信噪比的专业结果'}。\n请按以下路径执行：\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n- ${cotTextZh}` : ''}`,
+            `**关键约束：**\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- ${clarifyTextZh}` : ''}${modules.selfCheck ? `\n- ${selfCheckTextZh}` : ''}`,
+            `**输出格式 (Format)：** ${formatText}。整体语气保持「${toneText}」，面向「${audience}」。`,
+            modules.fewShot ? `**参考示例：**\n${fewShotTextZh}` : ''
+          ].filter(Boolean).join('\n\n');
+        } else if (framework === 'cot') {
+          output = isEn ? [
+            `# Expert Persona\nYou are a ${role}.`,
+            `# Problem & Objective\n- Core Idea: ${idea}\n- Target Outcome: ${purpose || 'Produce an insightful, rigorously reasoned, actionable deliverable.'}\n- Target Audience: ${audience}`,
+            `# Step-by-Step Reasoning Protocol (Chain of Thought)\nPlease analyze systematically before writing the final output:\n1. **Deconstruct**: Identify core requirements, hidden constraints, and success criteria.\n${steps.map((s, i) => `${i + 2}. **Execute**: ${s}`).join('\n')}\n${steps.length + 2}. **Verify**: ${selfCheckTextEn}`,
+            `# Constraints & Style\n- Tone: ${toneText}\n- Output Format: ${formatText}\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- ${clarifyTextEn}` : ''}`,
+            `# Calibration Example (Few-Shot)\n${fewShotTextEn}`
+          ].filter(Boolean).join('\n\n') : [
+            `# 角色设定\n你是一位${role}。`,
+            `# 核心输入与目标\n- 原始想法：${idea}\n- 预期目的：${purpose || '产出一份经得起推敲、可直接落地的深度方案'}\n- 目标受众：${audience}`,
+            `# 分步推理协议 (Chain of Thought)\n请不要急于直接套用模板，先按以下链路完成深度推演：\n1. **目标拆解**：明确核心诉求、隐含约束与衡量好坏的标准；\n${steps.map((s, i) => `${i + 2}. **深度执行**：${s}`).join('\n')}\n${steps.length + 2}. **复盘校验**：${selfCheckTextZh}`,
+            `# 风格、格式与边界约束\n- 语气风格：${toneText}\n- 输出形态：${formatText}\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- 澄清前置：${clarifyTextZh}` : ''}`,
+            `# 参考校准示例 (Few-Shot)\n${fewShotTextZh}`
+          ].filter(Boolean).join('\n\n');
+        } else {
+          output = isEn ? [
+            `# Role & Capability\nYou are a ${role}.`,
+            `# Background & Objective\n- Core Idea: ${idea}\n- Primary Goal: ${purpose || 'Transform the idea into a clear, actionable, high-value deliverable.'}\n- Target Audience: ${audience}`,
+            `# Execution Workflow\n${purposeClauseEn}\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n- Reasoning Guidance: ${cotTextEn}` : ''}`,
+            `# Constraints & Quality Guardrails\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- Missing-Info Protocol: ${clarifyTextEn}` : ''}${modules.selfCheck ? `\n- Pre-Output Self-Check: ${selfCheckTextEn}` : ''}`,
+            `# Output Specification\n- Tone & Style: ${toneText}\n- Format: ${formatText}`,
+            modules.fewShot ? `# Few-Shot Reference\n${fewShotTextEn}` : ''
+          ].filter(Boolean).join('\n\n') : [
+            `# 角色定位\n你是一位${role}。`,
+            `# 背景与核心目的\n- 原始想法：${idea}\n- 预期目的：${purpose || '将想法转化为清晰、高价值、可直接落地的结果'}\n- 目标受众：${audience}`,
+            `# 执行步骤与要求\n${purposeClauseZh}\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n- 深度推理要求：${cotTextZh}` : ''}`,
+            `# 约束与避坑指南\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- 信息澄清机制：${clarifyTextZh}` : ''}${modules.selfCheck ? `\n- 输出前自检：${selfCheckTextZh}` : ''}`,
+            `# 输出规范\n- 语气风格：${toneText}\n- 呈现格式：${formatText}`,
+            modules.fewShot ? `# 参考示例槽 (Few-Shot)\n${fewShotTextZh}` : ''
+          ].filter(Boolean).join('\n\n');
+        }
+
+        const diagnostics = evaluatePromptQuality(idea, purpose, output, { framework, depth, modules });
+        const highlights = ['+专家角色锚定', `+${cfg.label}方法论`];
+        if (purpose) highlights.push('+目标强对齐');
+        if (modules.cot || framework === 'cot') highlights.push('+CoT思维链');
+        if (modules.selfCheck || framework === 'cot') highlights.push('+质量自检');
+        if (modules.clarify) highlights.push('+缺失反问');
+        if (modules.fewShot || framework === 'cot') highlights.push('+Few-Shot槽位');
+        highlights.push('+结构化格式');
+
+        let tip = '';
+        if (!purpose) {
+          tip = '你还没有填写「你的目的」。补充目标受众、期望效果或最不想看到的内容，可以让提示词的精准度再提升 15% 左右。';
+        } else if (idea.length < 15) {
+          tip = '你的「想法」比较简短。如果补充 1–2 个具体背景细节（如适用场景、已有素材或字数要求），模型执行会更贴近预期。';
+        } else if (modules.fewShot || framework === 'cot') {
+          tip = '当前提示词已预留 [参考示例槽]，粘贴 1 段你喜欢的范例替换占位符后，大模型的风格还原度会显著提高。';
+        }
+
+        return {
+          id: `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          timestamp: Date.now(),
+          idea,
+          purpose,
+          domainKey,
+          domainLabel: subIntent ? `${cfg.label} · ${subIntent.label}` : cfg.label,
+          framework,
+          frameworkName: (FRAMEWORKS.find(f => f.id === framework) || FRAMEWORKS[0]).name,
+          depth,
+          lang,
+          output,
+          highlights,
+          diagnostics,
+          tip,
+          favorite: false
+        };
+      }
+
+      function evaluatePromptQuality(idea, purpose, enhanced, opts) {
+        const raw = `${idea} ${purpose}`;
+        const hasRoleRaw = /作为|扮演|专家|顾问|工程师|老师|身份/.test(raw) ? 72 : 20;
+        const hasGoalRaw = purpose.length >= 16 ? 68 : purpose.length >= 6 ? 48 : 25;
+        const hasWorkflowRaw = /步骤|首先|然后|分点|拆解|流程/.test(raw) ? 62 : 22;
+        const hasConstraintRaw = /不要|禁止|避免|控制|必须|不超过|拒绝/.test(raw) ? 66 : 24;
+        const hasFormatRaw = /表格|清单|json|markdown|格式|标题|分段/i.test(raw) ? 65 : 22;
+
+        const depthBonus = opts.depth === 'deep' ? 5 : opts.depth === 'concise' ? -4 : 2;
+        const dimensions = [
+          { name: '角色清晰', before: hasRoleRaw, after: Math.min(98, 92 + depthBonus) },
+          { name: '目标对齐', before: hasGoalRaw, after: Math.min(98, (purpose ? 93 : 82) + depthBonus) },
+          { name: '执行路径', before: hasWorkflowRaw, after: Math.min(99, 86 + (opts.modules.cot || opts.framework === 'cot' ? 8 : 0) + depthBonus) },
+          { name: '约束护栏', before: hasConstraintRaw, after: Math.min(98, 86 + (opts.modules.selfCheck ? 6 : 0) + (opts.modules.clarify ? 4 : 0) + depthBonus) },
+          { name: '格式可控', before: hasFormatRaw, after: Math.min(98, 90 + (opts.framework === 'xml' || opts.framework === 'crispe' ? 5 : 2)) }
+        ];
+        const beforeTotal = Math.round(dimensions.reduce((a, d) => a + d.before, 0) / dimensions.length);
+        const afterTotal = Math.round(dimensions.reduce((a, d) => a + d.after, 0) / dimensions.length);
+        return { dimensions, beforeTotal, afterTotal };
+      }
+
+      function estimateTokens(text) {
+        const zhChars = (text.match(/[\u4e00-\u9fa5]/g) || []).length;
+        return Math.max(1, Math.round(zhChars * 1.45 + (text.length - zhChars) * 0.32));
+      }
+
+      function escapeHtml(str) {
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function renderFormattedPrompt(text) {
+        return text.split('\n').map(line => {
+          const safe = escapeHtml(line);
+          if (/^\s*&lt;\/?[a-zA-Z0-9_-]+&gt;\s*$/.test(safe)) return `<span class="prompt-xml-tag">${safe}</span>`;
+          let formatted = safe.replace(/(&lt;\/?[a-zA-Z0-9_-]+&gt;)/g, '<span class="prompt-xml-tag">$1</span>');
+          if (/^#{1,3}\s+/.test(safe)) formatted = `<span class="prompt-heading">${formatted}</span>`;
+          formatted = formatted.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+          formatted = formatted.replace(/(\[[^\]\n]{2,40}\])/g, '<span class="prompt-placeholder">$1</span>');
+          return formatted;
+        }).join('\n');
+      }
+
+      function renderPresets() {
+        el.presetsStrip.innerHTML = PRESETS.map((p, idx) => `<button type="button" data-preset="${idx}" class="chip">${escapeHtml(p.label)}</button>`).join('');
+      }
+
+      function renderFrameworks() {
+        el.frameworkGroup.innerHTML = FRAMEWORKS.map(f => {
+          const active = state.framework === f.id;
+          return `<button type="button" role="radio" aria-checked="${active}" data-fw="${f.id}" class="chip ${active ? 'chip-active' : ''}">${escapeHtml(f.name)}</button>`;
+        }).join('');
+        const current = FRAMEWORKS.find(f => f.id === state.framework);
+        el.frameworkHint.textContent = current ? current.hint : '';
+      }
+
+      function renderDepthButtons() {
+        document.querySelectorAll('.depth-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.depth === state.depth);
+        });
+      }
+
+      function renderModules() {
+        el.moduleToggles.innerHTML = MODULES.map(m => {
+          const active = !!state.modules[m.id];
+          return `<button type="button" data-mod="${m.id}" aria-pressed="${active}" class="chip ${active ? 'chip-active' : ''}"><span>${active ? '✓' : '+'}</span><span>${escapeHtml(m.label)}</span></button>`;
+        }).join('');
+      }
+
+      function updateLiveDetection() {
+        const idea = el.ideaInput.value.trim();
+        const purpose = el.purposeInput.value.trim();
+        el.ideaCharCount.textContent = `${idea.length} 字`;
+        const { domainKey, cfg, subIntent } = detectDomainAndSub(idea, purpose, el.domainSelect.value);
+        if (idea.length > 0) {
+          const label = subIntent ? `${cfg.label} · ${subIntent.label}` : cfg.label;
+          el.detectedDomainBadge.textContent = el.domainSelect.value === 'auto' ? `识别：${label}` : `场景：${label}`;
+          el.detectedDomainBadge.classList.remove('hidden');
+        } else {
+          el.detectedDomainBadge.classList.add('hidden');
+        }
+        const chips = (DOMAIN_CONFIG[domainKey] || DOMAIN_CONFIG.general).quickAdds;
+        el.quickAddChips.innerHTML = chips.map(text => `<button type="button" data-quick-add="${escapeHtml(text)}" class="chip">+ ${escapeHtml(text)}</button>`).join('');
+      }
+
+      function renderTabs() {
+        const isResult = state.activeTab === 'result';
+        el.tabResult.classList.toggle('active', isResult);
+        el.tabCompare.classList.toggle('active', !isResult);
+        el.resultView.classList.toggle('hidden', !isResult);
+        el.compareView.classList.toggle('hidden', isResult);
+      }
+
+      function syncEditModeUI() {
+        el.promptPreviewBox.classList.toggle('hidden', state.isEditing);
+        el.promptEditor.classList.toggle('hidden', !state.isEditing);
+        el.toggleEditModeBtn.textContent = state.isEditing ? '完成编辑' : '编辑微调';
+      }
+
+      function renderOutput(res) {
+        const hasRes = !!res;
+        el.emptyState.classList.toggle('hidden', hasRes);
+        el.outputContent.classList.toggle('hidden', !hasRes);
+        el.toggleEditModeBtn.classList.toggle('hidden', !hasRes);
+        el.favCurrentBtn.classList.toggle('hidden', !hasRes);
+        el.exportBtn.classList.toggle('hidden', !hasRes);
+        el.copyBtn.classList.toggle('hidden', !hasRes);
+        if (!res) return;
+
+        el.enhancementBadges.innerHTML = res.highlights.map(tag => `<span class="badge tint-primary">${escapeHtml(tag)}</span>`).join('');
+        el.tokenStats.textContent = `${res.output.length} 字 · ~${estimateTokens(res.output)} tokens`;
+        el.scoreSummaryBadge.textContent = `质量 ${res.diagnostics.afterTotal} 分 (+${res.diagnostics.afterTotal - res.diagnostics.beforeTotal})`;
+
+        el.promptPreviewBox.innerHTML = renderFormattedPrompt(res.output);
+        el.promptEditor.value = res.output;
+        syncEditModeUI();
+
+        if (res.tip) {
+          el.userTipText.textContent = res.tip;
+          el.userTipBanner.classList.remove('hidden');
+        } else {
+          el.userTipBanner.classList.add('hidden');
+        }
+
+        el.beforeText.textContent = `【想法】\n${res.idea}${res.purpose ? `\n\n【目的】\n${res.purpose}` : '\n\n【目的】\n（未填写）'}`;
+        el.afterText.textContent = res.output;
+        el.beforeScoreTag.textContent = `${res.diagnostics.beforeTotal} / 100`;
+        el.afterScoreTag.textContent = `${res.diagnostics.afterTotal} / 100`;
+        el.favCurrentBtn.textContent = res.favorite ? '★ 已收藏' : '☆ 收藏';
+
+        el.metricsGrid.innerHTML = res.diagnostics.dimensions.map(d => `
+          <div class="metric-card">
+            <div class="row-between" style="font-size: 12px;">
+              <span class="label-muted">${escapeHtml(d.name)}</span>
+              <strong>${d.after}</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width: ${d.after}%;"></div></div>
+            <div class="label-muted">原 ${d.before} → <span style="color: var(--success);">+${d.after - d.before}</span></div>
+          </div>
+        `).join('');
+        renderTabs();
+      }
+
+      function renderHistory() {
+        el.historyCount.textContent = String(state.history.length);
+        const query = (el.historySearch.value || '').trim().toLowerCase();
+        const filtered = state.history.filter(item => {
+          if (state.historyFilter === 'fav' && !item.favorite) return false;
+          if (!query) return true;
+          return `${item.idea} ${item.purpose} ${item.domainLabel} ${item.frameworkName}`.toLowerCase().includes(query);
+        });
+
+        el.filterAllBtn.classList.toggle('chip-active', state.historyFilter === 'all');
+        el.filterFavBtn.classList.toggle('chip-active', state.historyFilter === 'fav');
+
+        if (!filtered.length) {
+          el.historyList.innerHTML = `<div class="label-muted" style="text-align:center; padding: 48px 0;">${state.historyFilter === 'fav' ? '还没有收藏的提示词' : '暂无历史记录，生成后会自动保存在本地'}</div>`;
+          return;
+        }
+
+        el.historyList.innerHTML = filtered.map(item => {
+          const timeStr = new Date(item.timestamp).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+          return `
+            <div class="history-item">
+              <div class="row-between">
+                <div class="flex-wrap-gap">
+                  <span class="badge tint-primary">${escapeHtml(item.frameworkName)}</span>
+                  <span class="label-muted">${escapeHtml(item.domainLabel)}</span>
+                </div>
+                <span class="label-muted">${timeStr}</span>
+              </div>
+              <div style="font-size: 12.5px; line-height: 1.5;">${escapeHtml(item.idea)}</div>
+              ${item.purpose ? `<div class="label-muted">目的：${escapeHtml(item.purpose)}</div>` : ''}
+              <div class="row-between" style="padding-top: 4px;">
+                <button type="button" data-load-id="${item.id}" class="btn-secondary">载入使用</button>
+                <div class="flex-wrap-gap" style="gap: 10px;">
+                  <button type="button" data-fav-id="${item.id}" class="text-btn">${item.favorite ? '★ 已收藏' : '☆ 收藏'}</button>
+                  <button type="button" data-del-id="${item.id}" class="text-btn danger">删除</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function triggerGenerate(recordHistory = true) {
+        const idea = el.ideaInput.value.trim();
+        if (!idea) {
+          el.ideaInput.focus();
+          showToast('请先输入你的想法');
+          return;
+        }
+        const result = buildEnhancedPrompt({
+          idea,
+          purpose: el.purposeInput.value.trim(),
+          framework: state.framework,
+          depth: state.depth,
+          lang: el.langSelect.value,
+          tone: el.toneSelect.value,
+          format: el.formatSelect.value,
+          modules: { ...state.modules },
+          manualDomain: el.domainSelect.value
+        });
+        state.currentResult = result;
+        state.isEditing = false;
+
+        if (recordHistory) {
+          const dupIdx = state.history.findIndex(h => h.idea === result.idea && h.purpose === result.purpose && h.framework === result.framework && h.lang === result.lang);
+          if (dupIdx !== -1) {
+            result.favorite = state.history[dupIdx].favorite;
+            state.history.splice(dupIdx, 1);
+          }
+          state.history.unshift(result);
+          if (state.history.length > 40) state.history = state.history.slice(0, 40);
+          saveHistory(state.history);
+          renderHistory();
+        }
+        renderOutput(result);
+      }
+
+      function liveRefreshIfActive() {
+        if (state.currentResult && el.ideaInput.value.trim()) triggerGenerate(false);
+      }
+
+      async function copyText(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch {
+          return false;
+        }
+      }
+
+      // Events
+      el.themeBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
+          (!document.documentElement.hasAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        const next = isDark ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem(THEME_KEY, next); } catch {}
+        showToast(next === 'dark' ? '已切换至深色主题' : '已切换至浅色主题');
+      });
+
+      el.presetsStrip.addEventListener('click', e => {
+        const btn = e.target.closest('[data-preset]');
+        if (!btn) return;
+        const p = PRESETS[Number(btn.dataset.preset)];
+        if (!p) return;
+        el.ideaInput.value = p.idea;
+        el.purposeInput.value = p.purpose;
+        el.domainSelect.value = 'auto';
+        state.framework = p.framework;
+        renderFrameworks();
+        updateLiveDetection();
+        triggerGenerate(true);
+        showToast(`已载入「${p.label}」示例`);
+      });
+
+      el.quickAddChips.addEventListener('click', e => {
+        const btn = e.target.closest('[data-quick-add]');
+        if (!btn) return;
+        const phrase = btn.dataset.quickAdd;
+        const current = el.purposeInput.value.trim();
+        if (current.includes(phrase)) { showToast('该要求已包含在目的中'); return; }
+        el.purposeInput.value = current ? `${current}；${phrase}` : phrase;
+        updateLiveDetection();
+        liveRefreshIfActive();
+        showToast('已补充到「你的目的」');
+      });
+
+      el.ideaInput.addEventListener('input', updateLiveDetection);
+      el.purposeInput.addEventListener('input', updateLiveDetection);
+      [el.ideaInput, el.purposeInput].forEach(input => {
+        input.addEventListener('keydown', e => {
+          if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); triggerGenerate(true); }
+        });
+      });
+
+      el.frameworkGroup.addEventListener('click', e => {
+        const btn = e.target.closest('[data-fw]');
+        if (!btn) return;
+        state.framework = btn.dataset.fw;
+        renderFrameworks();
+        liveRefreshIfActive();
+      });
+
+      document.querySelectorAll('.depth-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.depth = btn.dataset.depth;
+          renderDepthButtons();
+          liveRefreshIfActive();
+        });
+      });
+
+      el.moduleToggles.addEventListener('click', e => {
+        const btn = e.target.closest('[data-mod]');
+        if (!btn) return;
+        state.modules[btn.dataset.mod] = !state.modules[btn.dataset.mod];
+        renderModules();
+        liveRefreshIfActive();
+      });
+
+      [el.domainSelect, el.toneSelect, el.formatSelect, el.langSelect].forEach(sel => {
+        sel.addEventListener('change', () => { updateLiveDetection(); liveRefreshIfActive(); });
+      });
+
+      el.toggleAdvancedBtn.addEventListener('click', () => {
+        const collapsed = el.advancedControls.classList.toggle('advanced-collapsed');
+        el.toggleAdvancedArrow.textContent = collapsed ? '展开 ▾' : '收起 ▴';
+      });
+
+      el.generateBtn.addEventListener('click', () => triggerGenerate(true));
+      el.trySampleBtn.addEventListener('click', () => {
+        const p = PRESETS[0];
+        el.ideaInput.value = p.idea;
+        el.purposeInput.value = p.purpose;
+        state.framework = p.framework;
+        renderFrameworks();
+        updateLiveDetection();
+        triggerGenerate(true);
+      });
+
+      el.resetBtn.addEventListener('click', () => {
+        el.ideaInput.value = '';
+        el.purposeInput.value = '';
+        el.domainSelect.value = 'auto';
+        el.toneSelect.value = 'auto';
+        el.formatSelect.value = 'auto';
+        state.currentResult = null;
+        state.isEditing = false;
+        updateLiveDetection();
+        renderOutput(null);
+        el.ideaInput.focus();
+        showToast('已清空当前内容');
+      });
+
+      el.tabResult.addEventListener('click', () => { state.activeTab = 'result'; renderTabs(); });
+      el.tabCompare.addEventListener('click', () => { state.activeTab = 'compare'; renderTabs(); });
+
+      el.toggleEditModeBtn.addEventListener('click', () => {
+        if (!state.currentResult) return;
+        if (state.isEditing) {
+          state.currentResult.output = el.promptEditor.value;
+          el.promptPreviewBox.innerHTML = renderFormattedPrompt(state.currentResult.output);
+          el.afterText.textContent = state.currentResult.output;
+          el.tokenStats.textContent = `${state.currentResult.output.length} 字 · ~${estimateTokens(state.currentResult.output)} tokens`;
+          saveHistory(state.history);
+        }
+        state.isEditing = !state.isEditing;
+        state.activeTab = 'result';
+        renderTabs();
+        syncEditModeUI();
+        if (state.isEditing) el.promptEditor.focus();
+      });
+
+      el.promptEditor.addEventListener('input', () => {
+        if (!state.currentResult) return;
+        state.currentResult.output = el.promptEditor.value;
+        el.afterText.textContent = state.currentResult.output;
+        el.tokenStats.textContent = `${state.currentResult.output.length} 字 · ~${estimateTokens(state.currentResult.output)} tokens`;
+      });
+
+      el.copyBtn.addEventListener('click', async () => {
+        if (!state.currentResult) return;
+        const ok = await copyText(state.currentResult.output);
+        if (ok) {
+          el.copyBtnText.textContent = '已复制 ✓';
+          showToast('增强提示词已复制到剪贴板');
+          setTimeout(() => { el.copyBtnText.textContent = '复制提示词'; }, 1600);
+        } else {
+          showToast('复制受限，请切换「编辑微调」后手动全选复制');
+        }
+      });
+
+      el.exportBtn.addEventListener('click', () => {
+        if (!state.currentResult) return;
+        const blob = new Blob([state.currentResult.output], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `enhanced-prompt-${state.currentResult.domainKey}-${state.currentResult.framework}.md`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('已导出 Markdown 文件');
+      });
+
+      el.favCurrentBtn.addEventListener('click', () => {
+        if (!state.currentResult) return;
+        state.currentResult.favorite = !state.currentResult.favorite;
+        const idx = state.history.findIndex(h => h.id === state.currentResult.id);
+        if (idx === -1) state.history.unshift(state.currentResult);
+        else state.history[idx].favorite = state.currentResult.favorite;
+        saveHistory(state.history);
+        el.favCurrentBtn.textContent = state.currentResult.favorite ? '★ 已收藏' : '☆ 收藏';
+        renderHistory();
+        showToast(state.currentResult.favorite ? '已加入收藏' : '已取消收藏');
+      });
+
+      function openHistory() { renderHistory(); el.historyModal.classList.remove('hidden'); }
+      function closeHistory() { el.historyModal.classList.add('hidden'); }
+      el.historyBtn.addEventListener('click', openHistory);
+      el.closeHistoryBtn.addEventListener('click', closeHistory);
+      el.historyBackdrop.addEventListener('click', closeHistory);
+      el.filterAllBtn.addEventListener('click', () => { state.historyFilter = 'all'; renderHistory(); });
+      el.filterFavBtn.addEventListener('click', () => { state.historyFilter = 'fav'; renderHistory(); });
+      el.historySearch.addEventListener('input', renderHistory);
+
+      el.clearHistoryBtn.addEventListener('click', () => {
+        const kept = state.history.filter(h => h.favorite);
+        if (kept.length === state.history.length) { showToast('没有可清理的未收藏记录'); return; }
+        state.history = kept;
+        saveHistory(state.history);
+        renderHistory();
+        showToast('已清空未收藏历史');
+      });
+
+      el.historyList.addEventListener('click', e => {
+        const loadBtn = e.target.closest('[data-load-id]');
+        if (loadBtn) {
+          const item = state.history.find(h => h.id === loadBtn.dataset.loadId);
+          if (!item) return;
+          el.ideaInput.value = item.idea;
+          el.purposeInput.value = item.purpose;
+          state.framework = item.framework || 'crispe';
+          state.depth = item.depth || 'standard';
+          el.langSelect.value = item.lang || 'zh';
+          state.currentResult = item;
+          state.isEditing = false;
+          renderFrameworks();
+          renderDepthButtons();
+          updateLiveDetection();
+          renderOutput(item);
+          closeHistory();
+          showToast('已载入历史提示词');
+          return;
+        }
+        const favBtn = e.target.closest('[data-fav-id]');
+        if (favBtn) {
+          const item = state.history.find(h => h.id === favBtn.dataset.favId);
+          if (!item) return;
+          item.favorite = !item.favorite;
+          if (state.currentResult && state.currentResult.id === item.id) {
+            state.currentResult.favorite = item.favorite;
+            el.favCurrentBtn.textContent = item.favorite ? '★ 已收藏' : '☆ 收藏';
+          }
+          saveHistory(state.history);
+          renderHistory();
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-id]');
+        if (delBtn) {
+          state.history = state.history.filter(h => h.id !== delBtn.dataset.delId);
+          saveHistory(state.history);
+          renderHistory();
+          showToast('已删除该条记录');
+        }
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !el.historyModal.classList.contains('hidden')) closeHistory();
+      });
+
+      renderPresets();
+      renderFrameworks();
+      renderDepthButtons();
+      renderModules();
+      updateLiveDetection();
+      renderHistory();
+      renderOutput(null);
+    })();
+  </script>
+</body>
+</html>
