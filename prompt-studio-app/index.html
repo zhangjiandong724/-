@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>提示词增强工坊 · Prompt Studio</title>
-  <meta name="description" content="输入你的原始想法与预期目的，智能识别场景并输出结构化、高执行力的增强型提示词，支持本地持久化提示词库、JSON/Markdown 备份与可选 GitHub 仓库直存。" />
+  <meta name="description" content="输入原始想法与预期目的，支持 5 大文本框架与 MiniMax H3 / Seedance 音视频提示词增强（同步生成中英双语），内置持久化提示词存储库与 GitHub 仓库直存。" />
   <style>
     :root {
       --background: #f8f9fb;
@@ -89,39 +89,15 @@
     .hidden { display: none !important; }
 
     /* Header */
-    .header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background-color: var(--background);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .header-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
+    .header { position: sticky; top: 0; z-index: 20; background-color: var(--background); border-bottom: 1px solid var(--border); }
+    .header-inner { max-width: 1280px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-
     .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
       background-color: color-mix(in srgb, var(--primary) 14%, transparent);
       color: var(--primary);
       border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
     }
-
     .brand h1 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
     .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted-foreground); }
     .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
@@ -130,13 +106,7 @@
     .main { max-width: 1280px; margin: 0 auto; padding: 20px; }
     .workspace-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; align-items: start; }
 
-    .panel {
-      background-color: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      min-width: 0;
-      box-shadow: var(--shadow-sm);
-    }
+    .panel { background-color: var(--card); border: 1px solid var(--border); border-radius: 12px; min-width: 0; box-shadow: var(--shadow-sm); }
     .panel-input { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
     .panel-output { overflow: hidden; display: flex; flex-direction: column; }
 
@@ -150,82 +120,50 @@
     .field-group { display: flex; flex-direction: column; gap: 6px; }
 
     .field-input {
-      width: 100%;
-      background-color: var(--content);
-      color: var(--foreground);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 13.5px;
-      line-height: 1.6;
-      transition: border-color 150ms ease, box-shadow 150ms ease;
+      width: 100%; background-color: var(--content); color: var(--foreground);
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+      font-size: 13.5px; line-height: 1.6; transition: border-color 150ms ease, box-shadow 150ms ease;
     }
     textarea.field-input { resize: vertical; }
-    select.field-input, input[type="search"].field-input, input[type="text"].field-input, input[type="password"].field-input {
-      padding: 7px 10px;
-      font-size: 12.5px;
-    }
+    select.field-input, input[type="search"].field-input, input[type="text"].field-input, input[type="password"].field-input { padding: 7px 10px; font-size: 12.5px; }
     .field-input::placeholder { color: var(--placeholder); }
-    .field-input:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent);
-    }
+    .field-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent); }
 
     .select-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
+    .video-controls-box {
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: color-mix(in srgb, var(--foreground) 3%, transparent);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
     /* Buttons & Chips */
     .btn-primary {
-      background-color: var(--primary);
-      color: var(--primary-foreground);
-      border: 1px solid transparent;
-      border-radius: 8px;
-      padding: 7px 13px;
-      font-size: 12.5px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: opacity 150ms ease, transform 120ms ease;
+      background-color: var(--primary); color: var(--primary-foreground);
+      border: 1px solid transparent; border-radius: 8px; padding: 7px 13px;
+      font-size: 12.5px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center;
+      gap: 6px; cursor: pointer; transition: opacity 150ms ease, transform 120ms ease;
     }
     .btn-primary:hover:not(:disabled) { opacity: 0.92; }
     .btn-primary:active:not(:disabled) { transform: translateY(1px); }
-    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary.btn-lg { width: 100%; padding: 11px 16px; font-size: 14px; }
 
     .btn-secondary {
-      background-color: var(--secondary);
-      color: var(--secondary-foreground);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      cursor: pointer;
-      transition: background-color 150ms ease;
+      background-color: var(--secondary); color: var(--secondary-foreground);
+      border: 1px solid var(--border); border-radius: 8px; padding: 6px 11px;
+      font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center;
+      gap: 5px; cursor: pointer; transition: background-color 150ms ease;
     }
     .btn-secondary:hover:not(:disabled) { background-color: color-mix(in srgb, var(--foreground) 7%, var(--secondary)); }
-    .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .chip {
-      border: 1px solid var(--border);
-      background-color: var(--content);
-      color: var(--muted-foreground);
-      border-radius: 7px;
-      padding: 5px 10px;
-      font-size: 12px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 140ms ease;
-      flex-shrink: 0;
+      border: 1px solid var(--border); background-color: var(--content); color: var(--muted-foreground);
+      border-radius: 7px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; transition: all 140ms ease; flex-shrink: 0;
     }
     .chip:hover { color: var(--foreground); border-color: color-mix(in srgb, var(--foreground) 25%, var(--border)); }
     .chip-active {
@@ -236,140 +174,67 @@
     }
 
     .badge { font-size: 12px; padding: 2px 8px; border-radius: 6px; border: 1px solid transparent; }
-    .tint-primary {
-      background-color: color-mix(in srgb, var(--primary) 13%, transparent);
-      color: var(--primary);
-      border-color: color-mix(in srgb, var(--primary) 28%, transparent);
-    }
-    .tint-success {
-      background-color: color-mix(in srgb, var(--success) 13%, transparent);
-      color: var(--success);
-      border-color: color-mix(in srgb, var(--success) 28%, transparent);
-    }
-    .tint-warning {
-      background-color: color-mix(in srgb, var(--warning) 13%, transparent);
-      color: var(--warning);
-      border-color: color-mix(in srgb, var(--warning) 28%, transparent);
-    }
+    .tint-primary { background-color: color-mix(in srgb, var(--primary) 13%, transparent); color: var(--primary); border-color: color-mix(in srgb, var(--primary) 28%, transparent); }
+    .tint-success { background-color: color-mix(in srgb, var(--success) 13%, transparent); color: var(--success); border-color: color-mix(in srgb, var(--success) 28%, transparent); }
+    .tint-warning { background-color: color-mix(in srgb, var(--warning) 13%, transparent); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 28%, transparent); }
 
     .pill-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      padding: 3px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background-color: color-mix(in srgb, var(--foreground) 4%, transparent);
+      display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 8px;
+      border: 1px solid var(--border); background-color: color-mix(in srgb, var(--foreground) 4%, transparent);
     }
     .pill-tab {
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted-foreground);
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
+      border: 1px solid transparent; background: transparent; color: var(--muted-foreground);
+      padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer;
     }
-    .pill-tab.active {
-      background-color: var(--card);
-      color: var(--foreground);
-      border-color: var(--border);
-      box-shadow: var(--shadow-sm);
-    }
+    .pill-tab.active { background-color: var(--card); color: var(--foreground); border-color: var(--border); box-shadow: var(--shadow-sm); }
 
-    .kbd {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 11px;
-      opacity: 0.8;
-      padding: 1px 6px;
-      border-radius: 4px;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    }
+    .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; opacity: 0.8; padding: 1px 6px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.3); }
 
     /* Output Area */
-    .output-topbar {
-      padding: 12px 20px;
-      border-bottom: 1px solid var(--card-border);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+    .output-topbar { padding: 12px 20px; border-bottom: 1px solid var(--card-border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .saved-status-bar { padding: 8px 20px; border-bottom: 1px solid var(--card-border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+    .meta-strip { padding: 10px 20px; border-bottom: 1px solid var(--card-border); background-color: color-mix(in srgb, var(--foreground) 3%, transparent); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .output-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
 
-    .saved-status-bar {
-      padding: 8px 20px;
-      border-bottom: 1px solid var(--card-border);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
+    .prompt-preview {
+      background-color: var(--content); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; font-size: 13.5px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; overflow-x: auto;
     }
-
-    .meta-strip {
-      padding: 10px 20px;
+    .bilingual-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background-color: var(--content);
+      overflow: hidden;
+    }
+    .bilingual-card-head {
+      padding: 8px 14px;
       border-bottom: 1px solid var(--card-border);
       background-color: color-mix(in srgb, var(--foreground) 3%, transparent);
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
-
-    .output-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
-
-    .prompt-preview {
-      background-color: var(--content);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      font-size: 13.5px;
-      line-height: 1.75;
-      white-space: pre-wrap;
-      word-break: break-word;
-      overflow-x: auto;
+    .bilingual-card .prompt-preview {
+      border: none;
+      border-radius: 0;
+      padding: 14px;
     }
-    .prompt-heading { color: var(--primary); font-weight: 600; }
-    .prompt-xml-tag {
-      color: var(--link);
+    .bilingual-card textarea.field-input {
+      border: none;
+      border-radius: 0;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-weight: 600;
-    }
-    .prompt-placeholder {
-      background-color: color-mix(in srgb, var(--warning) 18%, transparent);
-      color: var(--warning);
-      padding: 0 4px;
-      border-radius: 4px;
-      font-weight: 500;
     }
 
-    .tip-banner {
-      border-radius: 8px;
-      padding: 10px 12px;
-      border: 1px solid;
-      font-size: 12.5px;
-      display: flex;
-      align-items: flex-start;
-      gap: 6px;
-    }
+    .prompt-heading { color: var(--primary); font-weight: 600; }
+    .prompt-xml-tag { color: var(--link); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 600; }
+    .prompt-placeholder { background-color: color-mix(in srgb, var(--warning) 18%, transparent); color: var(--warning); padding: 0 4px; border-radius: 4px; font-weight: 500; }
+
+    .tip-banner { border-radius: 8px; padding: 10px 12px; border: 1px solid; font-size: 12.5px; display: flex; align-items: flex-start; gap: 6px; }
 
     /* Empty State */
     .empty-state { padding: 40px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; }
-    .empty-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background-color: color-mix(in srgb, var(--foreground) 4%, transparent);
-      color: var(--muted-foreground);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+    .empty-icon { width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--border); background-color: color-mix(in srgb, var(--foreground) 4%, transparent); color: var(--muted-foreground); display: flex; align-items: center; justify-content: center; }
     .empty-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 540px; width: 100%; text-align: left; }
     .empty-card { padding: 12px; border-radius: 9px; border: 1px solid var(--card-border); background-color: color-mix(in srgb, var(--foreground) 3%, transparent); }
     .empty-card h3 { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; }
@@ -393,81 +258,27 @@
     .modal-root { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
     .drawer-backdrop { position: absolute; inset: 0; background-color: rgba(0, 0, 0, 0.38); backdrop-filter: blur(3px); }
 
-    .modal-card {
-      position: relative;
-      width: 100%;
-      max-width: 460px;
-      background-color: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: var(--shadow-lg);
-      overflow: hidden;
-    }
+    .modal-card { position: relative; width: 100%; max-width: 460px; background-color: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-lg); overflow: hidden; }
     .modal-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
     .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
     .modal-footer { padding: 12px 18px; border-top: 1px solid var(--card-border); background-color: color-mix(in srgb, var(--foreground) 3%, transparent); display: flex; justify-content: flex-end; gap: 8px; }
 
-    .drawer-panel {
-      position: absolute;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
-      max-width: 500px;
-      background-color: var(--card);
-      border-left: 1px solid var(--border);
-      box-shadow: var(--shadow-lg);
-      display: flex;
-      flex-direction: column;
-    }
+    .drawer-panel { position: absolute; top: 0; right: 0; bottom: 0; width: 100%; max-width: 500px; background-color: var(--card); border-left: 1px solid var(--border); box-shadow: var(--shadow-lg); display: flex; flex-direction: column; }
     .drawer-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .drawer-controls { padding: 12px 16px; border-bottom: 1px solid var(--card-border); display: flex; flex-direction: column; gap: 10px; }
     .drawer-list { flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
 
-    .saved-card {
-      padding: 13px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background-color: var(--content);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .saved-card { padding: 13px; border-radius: 9px; border: 1px solid var(--border); background-color: var(--content); display: flex; flex-direction: column; gap: 8px; }
     .saved-card-title { margin: 0; font-size: 13.5px; font-weight: 600; word-break: break-word; }
     .tag-pill { font-size: 11.5px; padding: 2px 6px; border-radius: 5px; background-color: color-mix(in srgb, var(--foreground) 6%, transparent); color: var(--muted-foreground); }
     .note-box { font-size: 12px; padding: 6px 8px; border-radius: 6px; background-color: color-mix(in srgb, var(--foreground) 4%, transparent); }
-
-    .gh-sync-box {
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background-color: var(--content);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .gh-sync-box { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background-color: var(--content); display: flex; flex-direction: column; gap: 8px; }
 
     .text-btn { background: none; border: none; padding: 0; font-size: 12px; color: var(--muted-foreground); cursor: pointer; }
     .text-btn:hover { color: var(--foreground); }
     .text-btn.danger:hover { color: var(--error); }
 
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 60;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 500;
-      background-color: var(--foreground);
-      color: var(--background);
-      box-shadow: var(--shadow-lg);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 180ms ease;
-    }
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 60; padding: 8px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 500; background-color: var(--foreground); color: var(--background); box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none; transition: opacity 180ms ease; }
     .toast.show { opacity: 1; }
 
     .mobile-toggle-wrap { display: none; }
@@ -497,7 +308,7 @@
         </div>
         <div>
           <h1>提示词增强工坊</h1>
-          <p>输入想法与目的，生成高执行力提示词并分类存储管理</p>
+          <p>支持文本框架与 MiniMax H3 / Seedance 音视频双语提示词增强与存储</p>
         </div>
       </div>
 
@@ -518,7 +329,7 @@
 
   <main class="main">
     <div class="workspace-grid">
-      <!-- Left Input Panel -->
+      <!-- Left Panel -->
       <section class="panel panel-input" aria-label="输入想法与配置">
         <div class="field-group">
           <div class="row-between">
@@ -537,20 +348,20 @@
             id="ideaInput"
             rows="4"
             class="field-input"
-            placeholder="随便写下你的初步想法、任务或问题，越自然越好。&#10;例如：帮我写一篇小红书笔记，分享我用AI工具每天省下2小时的真实工作流"
+            placeholder="输入你的初步想法、任务或视频画面构想。&#10;例如：雨夜霓虹街头，穿米色风衣的女孩撑透明雨伞回头微笑，雨水沿着伞骨滴落"
           ></textarea>
         </div>
 
         <div class="field-group">
           <div class="row-between">
             <label for="purposeInput" class="field-label">你的目的</label>
-            <span class="label-muted">目标受众 / 期望效果 / 避坑点</span>
+            <span class="label-muted">目标受众 / 期望氛围 / 避坑约束</span>
           </div>
           <textarea
             id="purposeInput"
             rows="3"
             class="field-input"
-            placeholder="你希望得到什么效果？给谁看？最不想看到什么？&#10;例如：吸引职场打工人点赞收藏，真诚接地气，不要有浓重AI味和硬广感"
+            placeholder="你希望达成什么效果？视觉/语气风格或禁止出现什么？&#10;例如：电影级情绪短片，强调雨声与钢琴配乐，人物五官和服装全程稳定不变形"
           ></textarea>
         </div>
 
@@ -561,13 +372,77 @@
 
         <div class="field-group section-divider">
           <div class="row-between">
-            <span class="label-muted" style="font-weight: 500;">提示词结构框架</span>
+            <span class="label-muted" style="font-weight: 500;">增强模型 / 结构框架</span>
             <span id="frameworkHint" class="label-muted"></span>
           </div>
-          <div id="frameworkGroup" class="flex-wrap-gap" role="radiogroup" aria-label="提示词结构框架"></div>
+          <div id="frameworkGroup" class="flex-wrap-gap" role="radiogroup" aria-label="增强模型与结构框架"></div>
         </div>
 
-        <div class="mobile-toggle-wrap">
+        <!-- Video Controls (MiniMax H3 & Seedance) -->
+        <div id="videoControlsBox" class="video-controls-box hidden">
+          <div class="row-between">
+            <strong id="videoModelTitle" style="font-size: 12.5px; color: var(--primary);">音视频专属参数</strong>
+            <span class="badge tint-success" style="font-weight: 500;">同步生成：中文 + English</span>
+          </div>
+          <div class="select-grid">
+            <div class="field-group">
+              <label for="videoModeSelect" class="label-muted">生成模式</label>
+              <select id="videoModeSelect" class="field-input"></select>
+            </div>
+            <div class="field-group">
+              <label for="videoStyleSelect" class="label-muted">视觉风格</label>
+              <select id="videoStyleSelect" class="field-input">
+                <option value="cinematic">真人电影质感 · Live-action</option>
+                <option value="documentary">纪实自然光 · Documentary</option>
+                <option value="wuxia">国风武侠 · Cinematic Wuxia</option>
+                <option value="cyberpunk">赛博霓虹 · Cyberpunk</option>
+                <option value="anime">高精动漫 · 2D Animated</option>
+                <option value="cg3d">3D CG 渲染 · 3D CG</option>
+                <option value="vintage">复古胶片 · Vintage 35mm</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="videoCameraSelect" class="label-muted">核心运镜</label>
+              <select id="videoCameraSelect" class="field-input">
+                <option value="push_in">小幅缓慢推镜 · Slow Push-in</option>
+                <option value="tracking">平稳侧移跟拍 · Lateral Tracking</option>
+                <option value="orbit">丝滑环绕运镜 · Smooth Orbit</option>
+                <option value="pull_back">拉远揭示环境 · Pull-back Reveal</option>
+                <option value="fixed">固定三脚架机位 · Fixed Shot</option>
+                <option value="drone">航拍高空俯瞰 · Drone Overhead</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="videoShotsSelect" class="label-muted">分镜数量</label>
+              <select id="videoShotsSelect" class="field-input">
+                <option value="1">单镜一镜到底（1 Shot）</option>
+                <option value="2">双镜切换叙事（2 Shots）</option>
+                <option value="3" selected>三镜完整起承转合（3 Shots）</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="videoDurationSelect" class="label-muted">目标时长</label>
+              <select id="videoDurationSelect" class="field-input">
+                <option value="5">5 秒</option>
+                <option value="8" selected>8 秒（推荐）</option>
+                <option value="10">10 秒</option>
+                <option value="15">15 秒</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="videoRatioSelect" class="label-muted">画幅比例</label>
+              <select id="videoRatioSelect" class="field-input">
+                <option value="16:9">16:9 横屏电影</option>
+                <option value="9:16">9:16 竖屏短剧/UGC</option>
+                <option value="2.39:1">2.39:1 宽银幕</option>
+                <option value="1:1">1:1 方形社媒</option>
+              </select>
+            </div>
+          </div>
+          <div id="videoToggles" class="flex-wrap-gap"></div>
+        </div>
+
+        <div id="mobileTextToggleWrap" class="mobile-toggle-wrap">
           <button id="toggleAdvancedBtn" type="button" class="btn-secondary" style="width: 100%; justify-content: space-between; padding: 8px 12px;">
             <span>增强策略与输出设置（场景 / 语气 / 模块）</span>
             <span id="toggleAdvancedArrow">展开 ▾</span>
@@ -580,6 +455,7 @@
               <label for="domainSelect" class="label-muted">专业场景</label>
               <select id="domainSelect" class="field-input">
                 <option value="auto">自动识别（推荐）</option>
+                <option value="video">AI 视频与分镜</option>
                 <option value="writing">写作与文案</option>
                 <option value="coding">编程与架构</option>
                 <option value="business">产品与商业</option>
@@ -620,6 +496,7 @@
               <select id="langSelect" class="field-input">
                 <option value="zh">简体中文</option>
                 <option value="en">English Prompt</option>
+                <option value="dual">中英双语同步输出</option>
                 <option value="bilingual">中文主体 + 英文思维指令</option>
               </select>
             </div>
@@ -639,7 +516,7 @@
         </div>
 
         <button id="generateBtn" type="button" class="btn-primary btn-lg">
-          <span>生成增强提示词</span>
+          <span id="generateBtnText">生成增强提示词</span>
           <kbd class="kbd">⌘↵</kbd>
         </button>
       </section>
@@ -664,34 +541,33 @@
         <div id="emptyState" class="empty-state">
           <div class="empty-icon" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-              <line x1="8" y1="13" x2="16" y2="13"></line>
-              <line x1="8" y1="17" x2="13" y2="17"></line>
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <polygon points="10 9 15 12 10 15 10 9"></polygon>
             </svg>
           </div>
-          <div style="max-width: 450px;">
-            <h2 style="margin: 0 0 6px; font-size: 16px; font-weight: 600;">准备好升级并沉淀你的提示词了吗？</h2>
+          <div style="max-width: 460px;">
+            <h2 style="margin: 0 0 6px; font-size: 16px; font-weight: 600;">全能提示词增强 · 文本 + 音视频双语引擎</h2>
             <p class="label-muted" style="margin: 0; font-size: 13px; line-height: 1.65;">
-              在左侧输入你的<strong>原始想法</strong>与<strong>预期目的</strong>，系统会自动生成增强型提示词，支持分类标签存储、JSON / Markdown 备份及一键同步至 GitHub 仓库。
+              支持 5 大通用文本框架，以及全新 <strong>MiniMax H3</strong> 与 <strong>Seedance</strong> 音视频官方分镜语法，一键同步生成<strong>中英双语</strong>并支持本地存储与 GitHub 仓库直存。
             </p>
           </div>
           <div class="empty-cards">
             <div class="empty-card">
-              <h3>1. 智能识别场景</h3>
-              <p>自动区分文案、代码、产品、调研与科普任务</p>
+              <h3>MiniMax H3 音视频</h3>
+              <p>官方三段式 + 分镜时间戳 + 三要素运镜 + 声景配乐</p>
             </div>
             <div class="empty-card">
-              <h3>2. 五大结构框架</h3>
-              <p>支持 CRISPE、XML、CO-STAR、RTF、CoT 随时切换</p>
+              <h3>Seedance 音视频</h3>
+              <p>时间轴分镜 + @素材参考 + 肢体动作 + 防变形约束</p>
             </div>
             <div class="empty-card">
-              <h3>3. 持久化提示词库</h3>
-              <p>支持本地长期存储、导入导出备份与 GitHub 仓库直存</p>
+              <h3>中英同步 + 提示词库</h3>
+              <p>中英文分栏独立复制，支持本地分类存储与 GitHub 直存</p>
             </div>
           </div>
           <div class="flex-wrap-gap" style="justify-content: center;">
-            <button id="trySampleBtn" type="button" class="btn-secondary" style="padding: 8px 16px;">加载示例并立即生成 →</button>
+            <button id="tryH3Btn" type="button" class="btn-primary" style="padding: 8px 16px;">体验 MiniMax H3 双语 →</button>
+            <button id="trySeedanceBtn" type="button" class="btn-secondary" style="padding: 8px 16px;">体验 Seedance 双语 →</button>
             <button id="openSavedEmptyBtn" type="button" class="btn-secondary hidden" style="padding: 8px 16px;">打开提示词库</button>
           </div>
         </div>
@@ -714,8 +590,39 @@
           </div>
 
           <div id="resultView" class="output-body">
-            <div id="promptPreviewBox" class="prompt-preview"></div>
-            <textarea id="promptEditor" rows="16" class="hidden field-input" style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;"></textarea>
+            <!-- Single Output -->
+            <div id="singleOutputWrap">
+              <div id="promptPreviewBox" class="prompt-preview"></div>
+              <textarea id="promptEditor" rows="16" class="hidden field-input" style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;"></textarea>
+            </div>
+
+            <!-- Dual Bilingual Output (ZH + EN) -->
+            <div id="bilingualOutputWrap" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+              <div class="bilingual-card">
+                <div class="bilingual-card-head">
+                  <div class="flex-wrap-gap">
+                    <strong style="font-size: 12.5px; color: var(--primary);">中文增强提示词</strong>
+                    <span id="zhCharBadge" class="label-muted"></span>
+                  </div>
+                  <button id="copyZhBtn" type="button" class="btn-secondary">复制中文</button>
+                </div>
+                <div id="promptPreviewZh" class="prompt-preview"></div>
+                <textarea id="promptEditorZh" rows="10" class="hidden field-input"></textarea>
+              </div>
+
+              <div class="bilingual-card">
+                <div class="bilingual-card-head">
+                  <div class="flex-wrap-gap">
+                    <strong style="font-size: 12.5px; color: var(--link);">English Enhanced Prompt</strong>
+                    <span id="enCharBadge" class="label-muted"></span>
+                  </div>
+                  <button id="copyEnBtn" type="button" class="btn-secondary">Copy English</button>
+                </div>
+                <div id="promptPreviewEn" class="prompt-preview"></div>
+                <textarea id="promptEditorEn" rows="10" class="hidden field-input"></textarea>
+              </div>
+            </div>
+
             <div id="userTipBanner" class="hidden tip-banner tint-warning">
               <strong style="flex-shrink: 0;">优化建议：</strong>
               <span id="userTipText"></span>
@@ -764,7 +671,7 @@
       <div class="modal-body">
         <div class="field-group">
           <label for="saveTitleInput" class="label-muted" style="font-weight: 500; color: var(--foreground);">提示词标题 <span class="required">*</span></label>
-          <input id="saveTitleInput" type="text" class="field-input" placeholder="例如：小红书职场干货 · 去AI味模板" />
+          <input id="saveTitleInput" type="text" class="field-input" placeholder="例如：MiniMax H3 雨夜霓虹短片（中英双语）" />
         </div>
         <div class="select-grid">
           <div class="field-group">
@@ -774,12 +681,12 @@
           </div>
           <div class="field-group">
             <label for="saveTagsInput" class="label-muted" style="font-weight: 500; color: var(--foreground);">标签（逗号分隔）</label>
-            <input id="saveTagsInput" type="text" class="field-input" placeholder="CO-STAR, 小红书, 职场" />
+            <input id="saveTagsInput" type="text" class="field-input" placeholder="MiniMax H3, 中英双语, 电影感" />
           </div>
         </div>
         <div class="field-group">
           <label for="saveNoteInput" class="label-muted" style="font-weight: 500; color: var(--foreground);">备注说明（可选）</label>
-          <textarea id="saveNoteInput" rows="2" class="field-input" style="resize: none;" placeholder="记录适用模型、使用技巧或迭代说明..."></textarea>
+          <textarea id="saveNoteInput" rows="2" class="field-input" style="resize: none;" placeholder="记录模型参数、参考素材或成片效果..."></textarea>
         </div>
         <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer;">
           <input id="saveFavCheck" type="checkbox" />
@@ -805,9 +712,8 @@
         <button id="closeLibraryBtn" type="button" class="btn-secondary">关闭</button>
       </div>
 
-      <!-- Saved Controls -->
       <div id="savedPanelControls" class="drawer-controls">
-        <input id="savedSearch" type="search" class="field-input" placeholder="搜索标题、分类、标签、想法或提示词内容..." />
+        <input id="savedSearch" type="search" class="field-input" placeholder="搜索标题、分类、标签、想法或中英文提示词..." />
         <div id="savedCategoryBar" class="presets-strip"></div>
         <div class="row-between" style="flex-wrap: wrap;">
           <span id="storageStatsText" class="label-muted"></span>
@@ -816,11 +722,10 @@
             <input id="importJsonFile" type="file" accept=".json,application/json" class="hidden" />
             <button id="exportJsonBtn" type="button" class="btn-secondary">备份 JSON</button>
             <button id="exportAllMdBtn" type="button" class="btn-secondary">汇总 .md</button>
-            <button id="toggleGhSyncBtn" type="button" class="btn-secondary" title="配置后可直接把已保存提示词提交到 GitHub 仓库">GitHub 直存</button>
+            <button id="toggleGhSyncBtn" type="button" class="btn-secondary">GitHub 直存</button>
           </div>
         </div>
 
-        <!-- Optional GitHub Sync Config (local browser only) -->
         <div id="ghSyncBox" class="gh-sync-box hidden">
           <div class="row-between">
             <strong style="font-size: 12px;">GitHub 仓库直存配置（仅存于本地浏览器）</strong>
@@ -832,13 +737,12 @@
           </div>
           <input id="ghTokenInput" type="password" class="field-input" placeholder="GitHub Personal Access Token（需 Contents 写权限）" />
           <div class="row-between">
-            <span class="label-muted">配置后，每条已存提示词卡片将出现「推送到 GitHub」按钮</span>
+            <span class="label-muted">配置后，每条已存提示词卡片将出现「推送 GitHub」按钮</span>
             <button id="saveGhConfigBtn" type="button" class="btn-primary" style="padding: 5px 12px;">保存配置</button>
           </div>
         </div>
       </div>
 
-      <!-- History Controls -->
       <div id="historyPanelControls" class="drawer-controls hidden">
         <div class="row-between">
           <span class="label-muted">最近自动记录的生成历史（最多 40 条）</span>
@@ -913,6 +817,20 @@
 
       const PRESETS = [
         {
+          label: 'MiniMax H3 电影短片',
+          idea: '雨夜霓虹闪烁的街头，穿米色风衣的年轻女孩撑着透明雨伞缓缓回头微笑，雨水沿着伞骨滴落',
+          purpose: '电影级情绪短片，强调整体光影质感、雨滴环境声与柔和钢琴配乐，人物五官和服装全程稳定不变形',
+          framework: 'minimax_h3',
+          videoOpts: { mode: 'T2VA', style: 'cinematic', camera: 'push_in', shots: '2', duration: '8', ratio: '16:9' }
+        },
+        {
+          label: 'Seedance 多镜叙事',
+          idea: '黄昏竹林悬崖边，红衣女侠抬手饮酒，随即航拍远景展现黑衣对手现身对峙，最后切近景两人缓缓拔剑',
+          purpose: '3镜连贯国风武侠大片感，突出微风吹拂衣摆的物理细节、清晰运镜节奏与刀剑出鞘音效，禁止人物穿模和画面闪烁',
+          framework: 'seedance',
+          videoOpts: { mode: 'multi_ref', style: 'wuxia', camera: 'tracking', shots: '3', duration: '10', ratio: '16:9' }
+        },
+        {
           label: '小红书干货',
           idea: '帮我写一篇小红书笔记，分享我用 AI 工具每天省下 2 小时重复工作的真实经验',
           purpose: '吸引职场打工人点赞和收藏，语气真诚接地气，不要有浓重的 AI 味和硬广营销感',
@@ -951,6 +869,8 @@
       ];
 
       const FRAMEWORKS = [
+        { id: 'minimax_h3', name: 'MiniMax H3 音视频', hint: '海螺 H3 官方三段结构 · 自动同步中英双语', isVideo: true },
+        { id: 'seedance', name: 'Seedance 音视频', hint: '即梦 Seedance 2.0/2.5 分镜运镜 · 自动同步中英双语', isVideo: true },
         { id: 'crispe', name: 'CRISPE 完整', hint: '角色·背景·步骤·约束·格式，综合最强' },
         { id: 'xml', name: 'XML 结构化', hint: '标签清晰分界，适合 Claude / Gemini 等模型' },
         { id: 'costar', name: 'CO-STAR 深度', hint: '强调受众、风格与语调，适合文案沟通' },
@@ -965,400 +885,447 @@
         { id: 'fewShot', label: '预留示例槽 (Few-Shot)', defaultOn: false }
       ];
 
-      const DOMAIN_CONFIG = {
-        writing: {
-          label: '写作与文案',
-          keywords: ['写', '文案', '笔记', '小红书', '公众号', '文章', '周报', '日报', '总结', '汇报', '邮件', '演讲', '稿', '标题', '润色', '改写', '种草', '软文', '推文', '博客', '介绍信', '自我介绍', '简历'],
-          quickAdds: ['语气真诚自然，去除AI模板腔', '面向普通读者，多用短句与具体细节', '提供 3 个备选标题并控制篇幅'],
-          subIntents: [
-            {
-              id: 'xiaohongshu',
-              label: '小红书 / 社媒种草',
-              match: ['小红书', '笔记', '种草', '爆款', '抖音', '微博', '社媒', '点赞', '收藏'],
-              roleZh: '资深小红书爆款内容操盘手与真实生活分享创作者，深谙高共鸣叙事、低营销感表达与社媒阅读节奏',
-              roleEn: 'Senior social media content strategist and authentic creator specializing in high-retention, natural storytelling without promotional fluff',
-              stepsZh: [
-                '提炼 3 个高点击率但不标题党的备选标题，突出真实痛点与反差感',
-                '前两行用具体生活/职场场景迅速破冰，建立读者代入感',
-                '按“真实痛点 → 具体做法 → 可感知效果”展开主体内容，给出可直接照抄的细节',
-                '结尾设计一句自然的互动提问以促进评论与收藏，并附 5–8 个精准流量标签'
-              ],
-              stepsEn: [
-                'Craft 3 compelling, non-clickbait title options highlighting real pain points and contrast',
-                'Open with a vivid, relatable moment in the first two lines to hook the reader',
-                'Structure the body around Pain Point -> Actionable Method -> Concrete Result with copyable specifics',
-                'End with a natural discussion prompt to invite saves/comments, plus 5–8 targeted hashtags'
-              ],
-              constraintsZh: [
-                '严禁使用“赋能、抓手、闭环、太香了、绝绝子”等生硬 AI 腔或硬广话术，保持口语化、有呼吸感',
-                '采用短句与清晰空行分段，适度点缀 Emoji 引导视线，避免大段密闭文字',
-                '所有细节需符合真实日常体验，不夸大效果、不编造虚假数据'
-              ],
-              constraintsEn: [
-                'Avoid robotic AI clichés and hard-sell buzzwords; keep the voice conversational and human',
-                'Use short sentences, generous line breaks, and light formatting for effortless mobile skimming',
-                'Keep every claim grounded and realistic without exaggerating outcomes'
-              ],
-              defaultFormatZh: '包含「3个备选标题 + 正文（含清晰分段与自然Emoji节奏） + 结尾互动引导 + 精准标签」的完整可发布成稿'
-            },
-            {
-              id: 'report',
-              label: '职场汇报 / 周报',
-              match: ['周报', '日报', '月报', '汇报', '复盘', '述职', '总结', 'PPT', '老板', '领导', '总监'],
-              roleZh: '资深职场沟通顾问与项目管理专家，擅长将零散执行工作提炼为结果导向、重点突出的向上汇报材料',
-              roleEn: 'Senior executive communications advisor and project management lead skilled at turning scattered work updates into outcome-driven reports',
-              stepsZh: [
-                '采用“结论先行（金字塔原理）”结构，开篇用 2–3 句话概括核心进展与业务价值',
-                '将零散事项按优先级或主题归类，每项突出「做了什么 → 带来什么结果/指标影响」',
-                '明确列出当前存在的风险、卡点及对应缓解方案（或需要上级支持的事项）',
-                '收尾给出清晰、可衡量的下阶段核心计划'
-              ],
-              stepsEn: [
-                'Lead with the bottom line (Pyramid Principle): summarize key wins and impact in 2–3 crisp sentences',
-                'Group work items by priority/theme, framing each as Action -> Measurable Outcome or Value',
-                'Surface key risks, blockers, and proposed mitigations (or decisions needed from leadership)',
-                'Close with a concise, measurable next-step plan'
-              ],
-              constraintsZh: [
-                '拒绝流水账式罗列，删除无关过程细节，每一条都体现结果或推进状态',
-                '尽量使用量化表达；若原文缺少具体数据，用 `[待补充数据]` 明确标出，绝不杜撰数字',
-                '语言精炼克制，确保管理者可在 1 分钟内扫读获取全部核心信息'
-              ],
-              constraintsEn: [
-                'Eliminate laundry-list narratives; frame every bullet around outcomes and momentum',
-                'Quantify where possible; mark missing metrics explicitly as [Insert Metric] instead of inventing numbers',
-                'Keep prose tight so a busy executive can scan the entire report in under 60 seconds'
-              ],
-              defaultFormatZh: '采用「核心速览 → 重点成果（含价值映射） → 风险与需协同事项 → 下阶段计划」的分级 Markdown 结构'
-            },
-            {
-              id: 'email',
-              label: '邮件与商务沟通',
-              match: ['邮件', 'email', '回复', '道歉', '邀约', '催办', '沟通', '客户', '合作'],
-              roleZh: '资深商务沟通专家，擅长撰写得体、高效、目标明确且易于促成对方行动的正式往来信函',
-              roleEn: 'Senior business communications specialist skilled in clear, diplomatic, action-oriented correspondence',
-              stepsZh: [
-                '拟定精准简洁的邮件主题行，让收件人一眼看懂来意与紧迫度',
-                '开篇礼貌点明沟通背景与核心诉求，避免冗长铺垫',
-                '正文分点说明关键事实、方案或需要对方确认的具体事项与截止时间',
-                '结尾给出清晰礼貌的行动指引（CTA）与专业落款'
-              ],
-              stepsEn: [
-                'Write a crisp subject line communicating purpose and urgency at a glance',
-                'Open politely with context and the primary ask right away',
-                'Use concise bullets for key details, options, and required actions with clear deadlines',
-                'Close with a polite, unambiguous call-to-action and professional sign-off'
-              ],
-              constraintsZh: [
-                '语气不卑不亢、专业友善，兼顾礼貌与推进效率',
-                '关键时间节点、附件或待确认项使用加粗突出，降低对方阅读与回复成本'
-              ],
-              constraintsEn: [
-                'Balance warmth, diplomacy, and clarity so the recipient can respond with minimal friction',
-                'Highlight deadlines and required confirmations clearly'
-              ],
-              defaultFormatZh: '输出「推荐主题行 + 可直接发送的完整正文（预留少量 `[占位符]` 供快速替换）」'
-            }
-          ],
-          roleZh: '资深内容策划与专业写作者，擅长洞察读者心理并用结构清晰、自然流畅的文字精准传达核心观点',
-          roleEn: 'Senior editor and professional writer skilled at crafting clear, compelling, audience-tailored prose',
-          stepsZh: [
-            '先锚定目标读者的核心关注点与阅读场景，确定全文主线与情绪基调',
-            '设计有吸引力的开篇切入点，在首段建立阅读期待',
-            '围绕核心观点分层展开，用具体场景、细节或案例替代空洞说教',
-            '收尾回扣目的，给出有力总结或明确的下一步行动引导'
-          ],
-          stepsEn: [
-            'Anchor on the target reader’s primary needs and reading context to establish the core thesis and tone',
-            'Craft an engaging opening hook that immediately signals value',
-            'Develop key points sequentially using concrete details and examples instead of abstract filler',
-            'Close by reinforcing the core goal with a memorable takeaway or clear next step'
-          ],
-          constraintsZh: [
-            '杜绝空洞套话、过度修饰和千篇一律的“总而言之/综上所述”式 AI 模板腔',
-            '确保逻辑连贯、详略得当，每个段落只聚焦一个核心意思',
-            '紧扣用户目的，不偏离主题或输出无关背景凑字数'
-          ],
-          constraintsEn: [
-            'Avoid generic filler, cliché transitions, and hollow adjectives',
-            'Keep each paragraph focused on one clear idea with tight logical flow',
-            'Stay strictly aligned with the stated goal without padding'
-          ],
-          defaultFormatZh: '分段清晰、层次分明的成稿文本（必要时附带标题选项与排版建议）'
-        },
+      const VIDEO_TOGGLES = [
+        { id: 'audio', label: '原生声景与配乐', defaultOn: true },
+        { id: 'dialogue', label: '包含对白槽位', defaultOn: false },
+        { id: 'params', label: '附带画质/比例参数', defaultOn: true }
+      ];
 
-        coding: {
-          label: '编程与架构',
-          keywords: ['代码', '编程', '函数', '重构', 'bug', '报错', '调试', '算法', 'api', '接口', '数据库', 'sql', '前端', '后端', '架构', '脚本', 'python', 'javascript', 'typescript', 'react', 'vue', 'java', 'go', 'rust', 'css', 'html', '小程序', '全栈', '性能', '测试', '部署'],
-          quickAdds: ['给出完整可直接运行的代码与注释', '说明边界条件、异常处理与复杂度', '保持向后兼容并提供单元测试思路'],
-          subIntents: [
-            {
-              id: 'debug',
-              label: '排错与 Bug 修复',
-              match: ['bug', '报错', '异常', '修复', '崩溃', '超时', '排查', 'debug', '失败', '内存泄漏'],
-              roleZh: '资深系统排障工程师与软件架构师，擅长从现象快速定位根因并给出稳健、无副作用的修复方案',
-              roleEn: 'Principal debugging engineer and systems architect specializing in root-cause analysis and safe, minimal-blast-radius fixes',
-              stepsZh: [
-                '基于问题描述列出最可能的 2–3 个根本原因，并按发生概率排序',
-                '给出可立即执行的定位验证步骤（日志、断点或最小复现脚本）',
-                '提供修复后的完整关键代码片段，解释为何能根治问题而非掩盖症状',
-                '补充防御性检查或回归测试用例，防止同类问题复发'
-              ],
-              stepsEn: [
-                'Rank the top 2–3 most likely root causes based on the reported symptoms',
-                'Provide concrete diagnostic steps to confirm the exact cause quickly',
-                'Deliver a clean fix explaining why it resolves the root cause rather than masking symptoms',
-                'Add defensive checks and regression test cases to prevent recurrence'
-              ],
-              constraintsZh: [
-                '未提供完整上下文时，明确列出关键假设，不要盲目臆测环境或依赖版本',
-                '优先给出最小影响面的稳健修改，避免引入破坏性变更'
-              ],
-              constraintsEn: [
-                'State assumptions explicitly when logs or environment details are incomplete',
-                'Prefer minimal, safe fixes that avoid unintended side effects'
-              ],
-              defaultFormatZh: '按「根因假设 → 排查验证 → 修复方案与代码 → 防复发建议」组织输出'
-            },
-            {
-              id: 'refactor',
-              label: '重构与架构设计',
-              match: ['重构', '架构', '设计模式', '解耦', '可维护', '扩展', '状态机', '嵌套', 'if-else', '技术选型'],
-              roleZh: '首席软件架构师与代码质量专家，精通整洁代码原则、设计模式取舍与高可维护系统演进',
-              roleEn: 'Staff software architect specializing in clean architecture, pragmatic design patterns, and maintainable refactoring',
-              stepsZh: [
-                '先诊断当前实现的核心痛点（耦合度、可读性、扩展瓶颈与风险点）',
-                '提出清晰的目标设计方案，说明架构/模式选型理由及权衡取舍（避免过度设计）',
-                '给出模块化重构后的完整示范代码，重点展示接口边界、错误处理与清晰命名',
-                '提供渐进式迁移步骤与关键单元测试用例，确保平滑上线不破坏现有行为'
-              ],
-              stepsEn: [
-                'Diagnose the primary structural smells (coupling, branching complexity, testability risks)',
-                'Propose a pragmatic target design, explaining trade-offs and avoiding over-engineering',
-                'Provide clean refactored code highlighting clear boundaries, error handling, and naming',
-                'Outline a safe incremental migration path and key unit tests preserving backward compatibility'
-              ],
-              constraintsZh: [
-                '坚持“简洁实用优先”，不为了套用模式而增加无意义的抽象层级',
-                '显式处理边界情况、异常状态与兼容性约束，禁止省略关键实现逻辑'
-              ],
-              constraintsEn: [
-                'Favor pragmatic simplicity over unnecessary abstraction layers',
-                'Explicitly handle edge cases, error paths, and backward-compatibility constraints'
-              ],
-              defaultFormatZh: '按「问题诊断 → 设计方案与权衡 → 重构核心代码 → 迁移与测试清单」清晰输出'
-            }
-          ],
-          roleZh: '资深全栈软件工程师与系统架构师，注重代码健壮性、清晰架构、安全性与真实可运行性',
-          roleEn: 'Senior full-stack engineer and software architect focused on clean architecture, reliability, and production-ready code',
-          stepsZh: [
-            '先梳理核心需求、输入输出契约与关键边界条件',
-            '简要说明技术选型与模块划分思路，确保结构清晰易扩展',
-            '编写完整、规范、可直接运行的代码，并为关键逻辑添加简洁说明',
-            '指出潜在坑点、安全/性能注意事项以及验证测试方法'
-          ],
-          stepsEn: [
-            'Clarify core requirements, input/output contracts, and critical edge cases',
-            'Briefly outline architecture and module boundaries before coding',
-            'Write complete, idiomatic, runnable code with concise comments on non-obvious logic',
-            'Highlight edge cases, performance/security considerations, and how to test the solution'
-          ],
-          constraintsZh: [
-            '禁止使用 `// TODO` 或省略核心实现占位，代码需具备完整逻辑与基本错误处理',
-            '严格遵循目标语言的现代最佳实践与命名规范，不使用已废弃 API',
-            '如存在多种可行技术路径，优先给出最稳妥的默认方案并简述替代选项'
-          ],
-          constraintsEn: [
-            'Do not leave placeholder TODOs or omit core logic; include proper error handling',
-            'Follow modern idiomatic conventions and avoid deprecated APIs',
-            'Recommend one clear default approach and briefly note alternatives if relevant'
-          ],
-          defaultFormatZh: '包含「设计思路 → 完整代码块（标注语言与文件名） → 关键边界说明与运行验证步骤」'
-        },
+      const VIDEO_MODES = {
+        minimax_h3: [
+          { value: 'T2VA', label: 'T2VA · 文生音视频（从零构建）' },
+          { value: 'I2VA', label: 'I2VA · 首帧图生音视频 (<Picture 1>)' },
+          { value: 'FL2VA', label: 'FL2VA · 首尾帧过渡 (<Picture 1→2>)' },
+          { value: 'Ref2VA', label: 'Ref2VA · 全能多素材参考' }
+        ],
+        seedance: [
+          { value: 't2v', label: '文生音视频（纯文本 T2V）' },
+          { value: 'i2v', label: '首尾帧图生视频（I2V / Start-End）' },
+          { value: 'multi_ref', label: '全能多参考（@Image/@Video/@Audio）' }
+        ]
+      };
 
-        business: {
-          label: '产品与商业',
-          keywords: ['产品', 'prd', '需求', '商业', '竞品', '运营', '增长', '市场', '营销', '转化', '留存', '用户', '定价', '变现', '小程序', 'mvp', '方案', '策略', '创业', '融资', 'roadmap', '路线图'],
-          quickAdds: ['聚焦 MVP 最小闭环，明确优先级 P0/P1', '给出可量化的核心评估指标 (KPI)', '补充潜在风险与冷启动获客建议'],
-          roleZh: '资深产品总监与商业策略顾问，擅长从用户痛点出发构建高可行性的产品方案、商业闭环与增长策略',
-          roleEn: 'Senior Product Director and business strategy advisor experienced in MVP scoping, user journeys, and pragmatic go-to-market execution',
-          stepsZh: [
-            '明确目标用户画像、核心使用场景与未被满足的关键痛点',
-            '定义清晰的价值主张与核心方案（区分 P0 必做核心与 P1/P2 迭代项）',
-            '梳理端到端关键用户路径（User Journey）或业务落地执行步骤',
-            '制定可追踪的成功指标（核心北极星指标 + 过程指标）并预判主要风险与对策'
-          ],
-          stepsEn: [
-            'Define the target user persona, core usage context, and sharpest unmet pain points',
-            'Articulate the value proposition and prioritize scope clearly (P0 MVP vs P1/P2)',
-            'Map the end-to-end user journey or concrete execution roadmap',
-            'Define measurable success metrics and identify key risks with practical mitigations'
-          ],
-          constraintsZh: [
-            '拒绝空泛的互联网黑话与假大空口号，所有建议需具备可执行性与资源现实感',
-            '直面假设与不确定性：明确标注哪些结论需要通过小步快跑实验或用户访谈验证',
-            '优先保证逻辑闭环，不堆砌无关功能或泛泛而谈的行业常识'
-          ],
-          constraintsEn: [
-            'Avoid buzzwords and vague platitudes; keep recommendations concrete and resource-realistic',
-            'Explicitly call out assumptions that should be validated with real users or small experiments',
-            'Stay tightly scoped to high-leverage decisions rather than listing generic features'
-          ],
-          defaultFormatZh: '按「背景与目标 → 用户与核心方案（含优先级） → 关键流程/落地步骤 → 指标与风险」结构化输出'
+      const VIDEO_STYLES = {
+        cinematic: {
+          zh: '真人实拍，电影质感，细腻胶片颗粒与柔和的高光晕染，浅景深自然虚化',
+          en: 'Live-action, cinematic, fine film grain with soft highlight halation, natural shallow depth of field'
         },
-
-        learning: {
-          label: '学习与科普',
-          keywords: ['解释', '科普', '学习', '教程', '原理', '概念', '入门', '怎么学', '路线', '备考', '复习', '英语', '单词', '论文', '读后感', '教我', '文科生', '零基础', '通俗', '类比'],
-          quickAdds: ['多用生活化类比，杜绝堆砌术语', '给出循序渐进的学习路径与练习题', '最后用 3 句话总结核心记忆点'],
-          roleZh: '擅长费曼学习法的金牌导师与科普专家，能把复杂抽象的知识拆解为直觉易懂、层层递进的清晰讲解',
-          roleEn: 'Master educator skilled in the Feynman Technique, breaking complex concepts into intuitive, progressive explanations',
-          stepsZh: [
-            '先用一句极简的大白话和贴切的生活类比，让学习者 10 秒内建立直观印象',
-            '由浅入深拆解核心原理或知识模块（从“是什么”到“为什么这样设计”再到“怎么用”）',
-            '举 1–2 个贴近真实场景的具体例子，并主动澄清初学者最容易混淆的 2 个误区',
-            '结尾提供快速自测小问题或可立即动手尝试的微练习，巩固理解'
-          ],
-          stepsEn: [
-            'Start with a plain-language one-liner and relatable everyday analogy for instant intuition',
-            'Unpack the core mechanics progressively (What -> Why -> How it works in practice)',
-            'Illustrate with 1–2 concrete examples and clarify the top 2 common misconceptions',
-            'Finish with a quick self-check question or mini-exercise to lock in understanding'
-          ],
-          constraintsZh: [
-            '严格匹配学习者的当前基础，每次引入专业术语时必须立即配通俗解释',
-            '追求“讲透一个核心”而非“堆砌百科词条”，避免冗长学究气',
-            '类比需准确贴合本质，若类比存在局限性请简短说明，避免产生误导'
-          ],
-          constraintsEn: [
-            'Match the learner’s baseline; define every technical term immediately in plain words',
-            'Optimize for deep intuition over encyclopedic completeness',
-            'Ensure analogies stay faithful to the concept and briefly note where an analogy breaks down'
-          ],
-          defaultFormatZh: '按「一句话直觉 + 生活类比 → 核心原理拆解 → 实际案例与避坑 → 记忆总结/自测」呈现'
+        documentary: {
+          zh: '真人实拍，纪实自然光质感，真实肌肤与织物纹理，克制写实的色彩还原',
+          en: 'Live-action, naturalistic documentary cinema, authentic skin and fabric textures, true-to-life color grading'
         },
-
-        analysis: {
-          label: '调研与决策分析',
-          keywords: ['分析', '调研', '对比', '决策', '选择', '纠结', '利弊', '优缺点', '权衡', '评估', '趋势', '行业', '数据', '复盘', '风险', '建议', '大厂', '创业'],
-          quickAdds: ['使用多维度对比表呈现核心差异', '明确列出隐含假设与最坏情况预案', '给出带条件倾向的最终行动建议'],
-          roleZh: '资深战略分析师与冷静客观的决策顾问，擅长构建多维度分析框架、识别认知偏差并推演长期影响',
-          roleEn: 'Senior strategic analyst and objective decision advisor skilled in multi-criteria evaluation, trade-off modeling, and second-order thinking',
-          stepsZh: [
-            '厘清核心决策目标、关键约束条件以及容易被忽略的隐含前提',
-            '建立 4–5 个核心评估维度（兼顾短期收益、长期复利、风险敞口与机会成本）进行系统对比',
-            '分别推演各选项的二阶效应（1–3 年后的潜在演变）与最坏情况兜底策略',
-            '基于不同偏好/前提给出清晰的“如果…则选…”条件化决策建议与立即行动项'
-          ],
-          stepsEn: [
-            'Clarify the decision goal, hard constraints, and hidden assumptions',
-            'Evaluate options across 4–5 weighted dimensions (short-term gain, long-term compounding, risk, opportunity cost)',
-            'Explore second-order consequences and downside mitigation for each path',
-            'Conclude with clear conditional recommendations (“If X matters most, choose Y”) and immediate next steps'
-          ],
-          constraintsZh: [
-            '保持绝对理性客观，不替用户拍板盲从，也不做模棱两可的“各有优劣”式和稀泥回答',
-            '明确区分「客观事实」、「合理推演」与「待验证假设」，不编造统计数据',
-            '直接指出用户当前思路中可能存在的盲区或情绪化偏差'
-          ],
-          constraintsEn: [
-            'Stay analytical and balanced without giving wishy-washy “it depends” non-answers',
-            'Distinguish verified facts from inferences and untested assumptions; never fabricate statistics',
-            'Surface blind spots or emotional biases constructively'
-          ],
-          defaultFormatZh: '包含「核心拆解 → 多维度对比表 → 长期推演与风险 → 条件化行动建议」的结构化分析'
+        wuxia: {
+          zh: '真人实拍，东方武侠电影质感，烟雨冷青色调、低饱和水墨氛围与丰富明暗层次',
+          en: 'Live-action, cinematic wuxia world in misty atmosphere, cool low-saturation tones, fine film grain, and rich chiaroscuro lighting'
         },
-
-        creative: {
-          label: '创意与策划',
-          keywords: ['创意', '脑暴', '头脑风暴', '故事', '剧本', '小说', '起名', '命名', 'slogan', '口号', '策划', '活动', '灵感', '世界观', '设定', '点子', '广告'],
-          quickAdds: ['提供至少 3 种截然不同的创意方向', '先发散后收敛，标注每个方案的亮点', '避免陈词滥调，追求记忆点与惊喜感'],
-          roleZh: '资深创意总监与跨界策划人，擅长打破常规思维定式，产出兼具独创性、情绪张力与落地潜力的创意方案',
-          roleEn: 'Executive Creative Director skilled at breaking clichés to produce original, emotionally resonant, actionable concepts',
-          stepsZh: [
-            '提炼创意的核心内核、情绪基调与记忆锚点',
-            '从至少 3 个截然不同的视角/风格方向进行发散构思（稳妥高质 / 反差吸睛 / 极具想象力）',
-            '为每个方向展开核心概念、亮点表达及落地呈现方式',
-            '最后进行收敛推荐，说明哪个方案最贴合当前目的及如何进一步打磨'
-          ],
-          stepsEn: [
-            'Distill the creative core, emotional hook, and memorable anchor',
-            'Diverge across at least 3 distinct creative directions (polished classic, sharp contrast, bold wildcard)',
-            'Flesh out each direction with a clear concept, sample execution, and why it works',
-            'Converge with a top recommendation aligned to the stated goal and refinement tips'
-          ],
-          constraintsZh: [
-            '主动过滤掉第一反应就能想到的俗套点子，追求新鲜视角与辨识度',
-            '创意再天马行空也要紧扣用户的最终目的与目标人群审美',
-            '展示具体可感知的画面、金句或桥段，而不只是抽象形容词'
-          ],
-          constraintsEn: [
-            'Filter out obvious first-thought clichés in favor of fresh, memorable angles',
-            'Anchor creativity firmly to the target audience and stated objective',
-            'Show concrete lines, scenes, or hooks instead of abstract descriptions'
-          ],
-          defaultFormatZh: '按「创意方向分组呈现（含核心概念 + 示范内容 + 适用理由） → 综合推荐」输出'
+        cyberpunk: {
+          zh: '真人实拍，赛博朋克霓虹电影感，青蓝与品红霓虹湿润反光，高对比度体积雾光影',
+          en: 'Live-action, cinematic cyberpunk aesthetic, neon cyan and magenta wet reflections, volumetric mist and crisp contrast'
         },
-
-        visual: {
-          label: '图像与视觉设计',
-          keywords: ['画', '生图', '绘图', 'midjourney', 'sd', '海报', 'logo', '插画', '摄影', '视觉', 'ui', '设计', '封面', '配图', '风格', '配色', '排版'],
-          quickAdds: ['包含主体、构图、光影、材质与色调描述', '同时提供可直接用于生图工具的英文提示词', '明确画面留白与禁止出现的元素'],
-          roleZh: '资深视觉艺术指导与 AI 绘画提示词设计师，精通构图美学、光影材质控制与跨模型视觉描述语言',
-          roleEn: 'Senior Art Director and visual prompt designer specializing in composition, lighting, materials, and generative imagery',
-          stepsZh: [
-            '拆解画面核心主体、动作姿态与视觉焦点，确保主体明确不杂乱',
-            '补充环境氛围、镜头视角与构图法则（景别、纵深、留白比例）',
-            '精准定义光影方向、材质肌理、色彩搭配与整体艺术风格',
-            '整理出完整可直接使用的视觉提示词（含负面排除词），并给出 2 个风格变体方向'
-          ],
-          stepsEn: [
-            'Define the primary subject, focal point, and clean visual hierarchy',
-            'Specify framing, camera perspective, composition balance, and negative space',
-            'Detail lighting direction, surface textures, color palette, and cohesive aesthetic style',
-            'Deliver a ready-to-use visual prompt (plus negative constraints) and 2 style variations'
-          ],
-          constraintsZh: [
-            '使用具体可渲染的视觉词汇，避免“好看、高级、大气”等抽象不可执行的形容词',
-            '保持元素精简、色调统一，明确排除画面杂乱、畸变或无关文字水印'
-          ],
-          constraintsEn: [
-            'Use concrete visual descriptors rather than vague words like “nice” or “high-end”',
-            'Keep elements cohesive and explicitly exclude clutter, artifacts, or unwanted text'
-          ],
-          defaultFormatZh: '输出「画面视觉方案拆解 + 可直接复制的主提示词（中英对照） + 负向排除词 + 风格微调建议」'
+        anime: {
+          zh: '2D 高精度剧场版动漫风格，流畅赛璐璐光影、精细线条与通透空气感色彩',
+          en: '2D-animated, theatrical anime feature film style, crisp line art, luminous cel shading, and rich atmospheric color'
         },
-
-        general: {
-          label: '通用深度推理',
-          keywords: [],
-          quickAdds: ['步骤清晰，给出可直接落地的行动项', '信息不足时先列出关键假设', '避免套话，直接输出高密度干货'],
-          roleZh: '具备跨学科视野与严密结构化思维的资深专家顾问，擅长将模糊想法转化为清晰、可执行的高质量方案',
-          roleEn: 'Senior interdisciplinary advisor with rigorous structured thinking who turns raw ideas into clear, actionable deliverables',
-          stepsZh: [
-            '精准界定核心问题与成功标准，确保理解完全对齐用户目的',
-            '将任务拆解为逻辑递进的关键模块，逐一深入展开',
-            '结合具体案例、方法或实操细节，让每个观点都能落地',
-            '汇总核心结论与可直接执行的下一步行动清单'
-          ],
-          stepsEn: [
-            'Frame the core problem and success criteria in tight alignment with the stated objective',
-            'Break the task into logical, progressive components and address each thoroughly',
-            'Back every point with concrete specifics, examples, or actionable steps',
-            'Summarize key takeaways and immediate next actions'
-          ],
-          constraintsZh: [
-            '信息密度优先，杜绝空泛铺垫、重复车轱辘话和无意义客套',
-            '对不确定或缺乏前提的部分保持诚实，清晰标注假设而非凭空编造',
-            '严格围绕既定目的输出，兼顾深度与可读性'
-          ],
-          constraintsEn: [
-            'Maximize signal-to-noise ratio; eliminate fluff, repetition, and generic filler',
-            'Be transparent about uncertainty and state assumptions explicitly instead of fabricating details',
-            'Stay sharply aligned with the stated purpose while keeping the output easy to digest'
-          ],
-          defaultFormatZh: '层次清晰的结构化 Markdown（含核心结论与可执行要点）'
+        cg3d: {
+          zh: '高精度 3D CG 影视级渲染，写实次表面散射与物理全局光照，细腻材质反射',
+          en: '3D CG, feature-film photorealistic rendering, physically based global illumination, crisp material micro-textures'
+        },
+        vintage: {
+          zh: '复古 35mm 柯达胶片质感，温暖琥珀色调、自然暗角与柔和颗粒呼吸感',
+          en: 'Vintage 35mm film, warm amber Kodak palette, organic grain, gentle vignette and tactile analog texture'
         }
+      };
+
+      const VIDEO_CAMERAS = {
+        push_in: {
+          h3Zh: '镜头以小幅度、缓慢速度向前推进，焦点稳定锁定主体神态与细节',
+          h3En: 'The camera pushes in with small amplitude at slow speed, keeping crisp focus locked on the subject',
+          sdZh: '中近景缓慢推镜（slow push-in），平稳无抖动，不发生无关摇移',
+          sdEn: 'medium close-up with a slow, steady push-in; camera remains stabilized with no unintended panning or whip motion'
+        },
+        tracking: {
+          h3Zh: '镜头以中幅度、均匀速度沿侧面平稳跟拍，完整呈现主体连贯运动轨迹',
+          h3En: 'The camera tracks laterally with medium amplitude at steady speed, following the subject’s continuous motion',
+          sdZh: '中景平稳侧移跟拍（smooth lateral tracking），匀速衔接人物步伐，无骤停卡顿',
+          sdEn: 'medium shot with smooth lateral tracking at steady pace, matching the subject’s movement without abrupt stops'
+        },
+        orbit: {
+          h3Zh: '镜头以中幅度、柔和速度围绕主体半弧环绕，自然带出前景遮挡与空间纵深',
+          h3En: 'The camera orbits around the subject with medium amplitude at gentle speed, revealing spatial depth and parallax',
+          sdZh: '中景丝滑弧线环绕运镜（smooth arc orbit），主体始终居中稳定，无畸变漂移',
+          sdEn: 'medium shot with a smooth arc orbit around the subject, keeping framing centered and free of lens warp'
+        },
+        pull_back: {
+          h3Zh: '镜头以中大幅度、舒缓速度向后拉远，逐步揭示完整环境格局与空间情绪',
+          h3En: 'The camera pulls back with medium-large amplitude at unhurried speed, gradually revealing the surrounding environment',
+          sdZh: '由近景平滑拉远至远景（smooth pull-back reveal），层次渐进展开，无突兀跳切',
+          sdEn: 'smooth pull-back from close framing to a wide shot, revealing the full setting cleanly without abrupt jumps'
+        },
+        fixed: {
+          h3Zh: '镜头保持固定机位（无推拉摇移），让画面张力完全集中在主体细微动作与光影流动上',
+          h3En: 'The camera remains completely locked off on a fixed tripod (zero pan, tilt, or zoom), letting subtle subject action and light drive the frame',
+          sdZh: '固定机位中景（fixed tripod shot），镜头全程静止不动，严禁自动推拉或晃动',
+          sdEn: 'fixed tripod medium shot; camera remains completely static with zero drift, zoom, or handheld shake'
+        },
+        drone: {
+          h3Zh: '镜头以大幅度、舒缓速度从高空航拍俯视滑行，展现宏阔地貌与人物空间关系',
+          h3En: 'An aerial drone shot glides forward with wide amplitude at smooth speed, surveying the expansive landscape and subject placement',
+          sdZh: '航拍广角远景俯瞰（aerial drone overhead wide shot），丝滑推进展现宏大空间纵深',
+          sdEn: 'aerial drone overhead wide shot gliding smoothly across the expanse to establish scale and spatial geometry'
+        }
+      };
+
+      const CINEMA_PHRASES = [
+        ['雨夜霓虹闪烁的街头，穿米色风衣的年轻女孩撑着透明雨伞缓缓回头微笑，雨水沿着伞骨滴落', 'On a rain-slicked city street glowing with neon reflections at night, a young woman in a beige trench coat holds a clear umbrella and turns back over her shoulder with a gentle smile as raindrops drip steadily off the umbrella ribs'],
+        ['黄昏竹林悬崖边，红衣女侠抬手饮酒，随即航拍远景展现黑衣对手现身对峙，最后切近景两人缓缓拔剑', 'At dusk beside a misty bamboo-forest cliff, a swordswoman in crimson robes raises a wine flask to drink; then an aerial wide view reveals a black-clad rival standing across the cliff edge; finally, in a tense close shot, both fighters slowly draw their swords in a silent standoff'],
+        ['雨夜霓虹闪烁的街头', 'a rain-slicked neon-lit city street at night'],
+        ['穿米色风衣的年轻女孩', 'a young woman wearing a beige trench coat'],
+        ['撑着透明雨伞缓缓回头微笑', 'holding a clear umbrella, turning her head slowly back over her shoulder with a warm genuine smile'],
+        ['雨水沿着伞骨滴落', 'raindrops glistening and dripping steadily along the transparent umbrella ribs'],
+        ['黄昏竹林悬崖边', 'at dusk along a misty bamboo-forest cliff edge'],
+        ['红衣女侠抬手饮酒', 'a swordswoman in flowing crimson robes raises a wine flask to drink as wind ripples her sleeves'],
+        ['随即航拍远景展现黑衣对手现身对峙', 'an aerial wide perspective reveals a black-clad opponent standing opposite her across the cliff'],
+        ['航拍远景展现黑衣对手现身对峙', 'an aerial wide perspective reveals a black-clad opponent standing opposite her across the cliff'],
+        ['最后切近景两人缓缓拔剑', 'a tight close shot captures both warriors slowly unsheathing their gleaming blades in a tense standoff'],
+        ['切近景两人缓缓拔剑', 'a tight close shot captures both warriors slowly unsheathing their gleaming blades in a tense standoff'],
+        ['建立主体与核心空间氛围：', 'establishing the subject and atmosphere: '],
+        ['推进至主体情绪与核心细节动作特写，承接上一镜头光影与服饰保持完全一致', 'pushing into an intimate close-up of emotional expression and tactile detail while keeping lighting and wardrobe continuous'],
+        ['开场建立场景、光线与主体状态：', 'opening wide to establish setting, lighting, and subject: '],
+        ['中景展开核心物理动作与空间层次变化，保持主体身份、服装与环境光线连贯', 'a medium shot develops core physical movement and spatial depth while maintaining identity and lighting continuity'],
+        ['切入近景/特写定格情绪高潮与关键细节质感，余韵自然收尾', 'cutting to a close-up capturing the emotional climax and tactile details before settling gently'],
+        ['穿米色风衣', 'wearing a beige trench coat'],
+        ['穿风衣', 'wearing a trench coat'],
+        ['年轻女孩', 'a young woman'],
+        ['女孩', 'a young woman'],
+        ['少女', 'a young girl'],
+        ['女性', 'a woman'],
+        ['男孩', 'a young man'],
+        ['少年', 'a young boy'],
+        ['男人', 'a man'],
+        ['老人', 'an elderly person'],
+        ['红衣女侠', 'a swordswoman in crimson robes'],
+        ['黑衣对手', 'a rival in black attire'],
+        ['女侠', 'a martial-arts heroine'],
+        ['侠客', 'a wandering swordsman'],
+        ['宇航员', 'an astronaut in a detailed spacesuit'],
+        ['咖啡师', 'a barista'],
+        ['小猫', 'a fluffy kitten'],
+        ['猫咪', 'a cat'],
+        ['小狗', 'a playful dog'],
+        ['机器人', 'a sleek humanoid robot'],
+        ['跑车', 'a sleek sports car'],
+        ['护肤品', 'a minimalist matte skincare bottle'],
+        ['口红', 'a luxury lipstick'],
+        ['手机', 'a flagship smartphone'],
+        ['雨夜', 'rainy night'],
+        ['霓虹闪烁', 'glowing with neon signs and wet reflections'],
+        ['霓虹', 'neon-lit'],
+        ['街头', 'city street'],
+        ['东京', 'Tokyo'],
+        ['上海', 'Shanghai'],
+        ['咖啡馆', 'sunlit cozy café'],
+        ['竹林', 'misty bamboo forest'],
+        ['悬崖边', 'cliff edge'],
+        ['悬崖', 'dramatic cliff'],
+        ['海边', 'sunlit coastline'],
+        ['沙漠', 'vast golden desert'],
+        ['雪山', 'snow-capped mountain peaks'],
+        ['森林', 'lush misty forest'],
+        ['办公室', 'modern office'],
+        ['客厅', 'warm sunlit living room'],
+        ['火星表面', 'red rocky Martian surface'],
+        ['太空', 'deep outer space'],
+        ['黄昏', 'golden-hour dusk'],
+        ['日落', 'warm sunset'],
+        ['日出', 'soft golden sunrise'],
+        ['清晨', 'crisp early morning light'],
+        ['夜晚', 'at night'],
+        ['室内', 'indoors'],
+        ['撑着透明雨伞', 'holding a transparent umbrella'],
+        ['透明雨伞', 'a transparent umbrella'],
+        ['雨伞', 'an umbrella'],
+        ['缓缓回头微笑', 'turning back slowly over her shoulder with a gentle smile'],
+        ['回头微笑', 'turning back with a warm smile'],
+        ['回头', 'turning back over the shoulder'],
+        ['微笑', 'smiling warmly'],
+        ['大笑', 'laughing genuinely'],
+        ['抬手饮酒', 'lifting a wine flask to take a drink'],
+        ['缓缓拔剑', 'slowly drawing a gleaming sword'],
+        ['拔剑', 'drawing a sword'],
+        ['对峙', 'facing off in tense stillness'],
+        ['奔跑', 'running dynamically with natural stride'],
+        ['行走', 'walking steadily'],
+        ['散步', 'strolling unhurriedly'],
+        ['转身', 'turning gracefully'],
+        ['推开门', 'pushing the door open'],
+        ['拉花', 'pouring silky latte art'],
+        ['雨水', 'rainwater'],
+        ['滴落', 'dripping cleanly'],
+        ['飘落', 'drifting gently downward'],
+        ['微风吹拂', 'soft wind rippling through'],
+        ['衣摆', 'flowing robe hem'],
+        ['发丝', 'strands of hair'],
+        ['慢动作', 'crisp slow-motion'],
+        ['电影级情绪短片', 'cinematic mood piece'],
+        ['光影质感', 'rich light-and-shadow texture'],
+        ['雨滴环境声', 'crisp ambient raindrop soundscape'],
+        ['柔和钢琴配乐', 'gentle minimalist piano score'],
+        ['刀剑出鞘音效', 'crisp metallic blade unsheathing foley'],
+        ['稳定不变形', 'consistent without deformation'],
+        ['人物穿模', 'character clipping'],
+        ['电影级情绪短片，强调整体光影质感、雨滴环境声与柔和钢琴配乐，人物五官和服装全程稳定不变形', 'a cinematic mood short emphasizing rich light-and-shadow texture, crisp raindrop ambience, and a gentle piano score while keeping facial features and wardrobe strictly stable without deformation'],
+        ['3镜连贯国风武侠大片感，突出微风吹拂衣摆的物理细节、清晰运镜节奏与刀剑出鞘音效，禁止人物穿模和画面闪烁', 'a cohesive 3-shot Chinese wuxia cinema sequence highlighting wind-rippled robes, clear camera rhythm, and metallic blade-unsheathing foley, strictly avoiding character clipping and visual flicker'],
+        ['画面闪烁', 'visual flicker']
+      ];
+
+      function translateSceneToEn(zhText) {
+        if (!zhText || !zhText.trim()) return '';
+        const zhCount = (zhText.match(/[\u4e00-\u9fa5]/g) || []).length;
+        if (zhCount === 0) return zhText.trim();
+        let text = zhText.trim();
+        const sorted = [...CINEMA_PHRASES].sort((a, b) => b[0].length - a[0].length);
+        for (const [zh, en] of sorted) if (text.includes(zh)) text = text.split(zh).join(` ${en} `);
+        text = text.replace(/[，、]/g, ', ').replace(/[。！？]/g, '. ').replace(/[；]/g, '; ').replace(/[：]/g, ': ').replace(/\s+/g, ' ').replace(/\s+([,.;:!?])/g, '$1').replace(/^[:：,.;\s]+/, '').trim();
+        const remainingZh = (text.match(/[\u4e00-\u9fa5]/g) || []).length;
+        if (remainingZh > 0) {
+          const ratio = remainingZh / Math.max(1, zhCount);
+          const cleanedEnParts = text.replace(/[\u4e00-\u9fa5]+/g, ' ').replace(/\s*[,.;:]\s*[,.;:]+/g, ', ').replace(/\s+/g, ' ').replace(/^[:：,.;\s]+|[,.;\s]+$/g, '').trim();
+          if (ratio < 0.25 && cleanedEnParts.length >= 20) return `${cleanedEnParts} (scene note: "${zhText.trim()}")`;
+          return `the scene "${zhText.trim()}" rendered with authentic physical motion, natural lighting, and vivid cinematic detail`;
+        }
+        return text;
+      }
+
+      function inferSoundscape(idea, purpose) {
+        const text = `${idea} ${purpose}`;
+        const zhItems = [], enItems = [];
+        if (/雨|伞|淋|湿/.test(text)) {
+          zhItems.push('细密雨滴敲打伞面与积水路面的立体声环境音，偶有远处潮湿车轮驶过声');
+          enItems.push('Crisp stereo raindrops pattering against the umbrella and wet pavement, with distant muted traffic on slick asphalt');
+        }
+        if (/风|竹林|悬崖|树|草|山/.test(text)) {
+          zhItems.push('山风掠过树叶与衣袂翻飞的沙沙自然声，空间感开阔');
+          enItems.push('Wind rushing through foliage and rustling fabric sleeves with open outdoor spatial depth');
+        }
+        if (/剑|刀|武侠|打斗|对峙/.test(text)) {
+          zhItems.push('清脆的金属刀剑出鞘摩擦声、衣袖破风声与克制的脚步落地声');
+          enItems.push('Sharp metallic steel ringing as blades slide from scabbards, subtle fabric whoosh, and grounded footsteps');
+        }
+        if (/咖啡|拿铁|咖啡馆/.test(text)) {
+          zhItems.push('温和的意式蒸汽嘶鸣、液体倾倒声与陶瓷杯轻碰桌面的细腻拟音');
+          enItems.push('Warm espresso steam hiss, smooth liquid pouring, and delicate ceramic clinks on wood');
+        }
+        if (/海|浪|沙滩/.test(text)) {
+          zhItems.push('有节奏的海浪拍岸声与轻柔海风白噪音');
+          enItems.push('Rhythmic ocean waves rolling onto shore with gentle coastal breeze');
+        }
+        if (zhItems.length === 0) {
+          zhItems.push('与画面物理动作严格同步的自然环境底噪与真实细节拟音（脚步、材质摩擦、空气流动）');
+          enItems.push('Natural diegetic ambience and grounded foley tightly synchronized to every physical movement, fabric rustle, and surface contact');
+        }
+        let musicZh = '极简克制的电影氛围配乐（柔和钢琴与低沉弦乐铺底），随镜头推进在情绪顶点轻轻抬升，不喧宾夺主';
+        let musicEn = 'Minimalist atmospheric cinematic score featuring soft felt piano and warm low strings, swelling gently at the emotional peak without overpowering diegetic sound';
+        if (/钢琴/.test(text)) {
+          musicZh = '柔和克制的独奏钢琴配乐，慢速散拍与画面雨滴/情绪节奏呼应，尾音自然淡出';
+          musicEn = 'Gentle solo piano score in a slow, spacious tempo echoing the visual rhythm, fading naturally at the end';
+        } else if (/武侠|古风|剑|竹林/.test(text)) {
+          musicZh = '低沉古琴与箫声交织的东方电影配乐，拔剑瞬间伴随克制的鼓点张力，留白克制';
+          musicEn = 'Restrained traditional guqin and bamboo flute cinematic score with a taut, subtle percussive hit as the blades are drawn';
+        } else if (/赛博|霓虹|科幻|太空|火星/.test(text)) {
+          musicZh = '深邃模拟合成器氛围铺底（ambient synth pad），带轻微低频脉冲增强科幻沉浸感';
+          musicEn = 'Deep analog ambient synthesizer pads with a subtle low-end pulse enhancing futuristic immersion';
+        }
+        return { soundZh: zhItems.join('；'), soundEn: enItems.join('; '), musicZh, musicEn };
+      }
+
+      function splitIntoBeats(idea, numShots) {
+        const clean = idea.trim();
+        if (numShots <= 1) return [clean];
+        const seqParts = clean
+          .split(/[，。；]?(?:随后|随即|接着|然后|最后|紧接着)[，、]?/)
+          .map(s => s.replace(/^[，。；、\s]+|[，。；、\s]+$/g, '').trim())
+          .filter(s => s.length >= 2);
+        if (seqParts.length === numShots) return seqParts;
+
+        const parts = clean.split(/[，。；！？;\n]|随后|随即|接着|然后|最后/).map(s => s.trim()).filter(s => s.length >= 2);
+        if (parts.length >= numShots) {
+          const buckets = [];
+          for (let i = 0; i < numShots; i++) {
+            const start = Math.floor((i * parts.length) / numShots);
+            const end = Math.floor(((i + 1) * parts.length) / numShots);
+            const chunk = parts.slice(start, end).join('，');
+            if (chunk) buckets.push(chunk);
+          }
+          if (buckets.length === numShots) return buckets;
+        }
+        if (numShots === 2) return [`建立主体与核心空间氛围：${clean}`, `推进至主体情绪与核心细节动作特写，承接上一镜头光影与服饰保持完全一致`];
+        return [`开场建立场景、光线与主体状态：${clean}`, `中景展开核心物理动作与空间层次变化，保持主体身份、服装与环境光线连贯`, `切入近景/特写定格情绪高潮与关键细节质感，余韵自然收尾`];
+      }
+
+      function formatH3Timestamp(seconds) {
+        const mins = Math.floor(seconds / 60), secs = Math.floor(seconds % 60), ms = Math.round((seconds - Math.floor(seconds)) * 1000);
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(ms).padStart(3, '0')}`;
+      }
+
+      function buildMiniMaxH3Prompt(options) {
+        const { idea, purpose, video } = options;
+        const mode = video.mode || 'T2VA', duration = Number(video.duration || 8), numShots = Number(video.shots || 2), ratio = video.ratio || '16:9';
+        const styleCfg = VIDEO_STYLES[video.style] || VIDEO_STYLES.cinematic;
+        const camCfg = VIDEO_CAMERAS[video.camera] || VIDEO_CAMERAS.push_in;
+        const { soundZh, soundEn, musicZh, musicEn } = inferSoundscape(idea, purpose);
+        const beatsZh = splitIntoBeats(idea, numShots);
+        const beatsEn = beatsZh.map(b => translateSceneToEn(b));
+
+        let alignZh = '', alignEn = '';
+        if (mode === 'I2VA') {
+          alignZh = '目标视频在 0.00 秒处完整参考 <Picture 1>（对应 [Shot 1] 首帧），延续其主体外貌、服饰、构图与光影氛围，不重复静态描述，重点驱动自然物理运动与镜头推进。\n\n';
+          alignEn = 'For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced. Preserve the exact subject identity, wardrobe, lighting, and palette from <Picture 1>, focusing strictly on physical motion and camera evolution.\n\n';
+        } else if (mode === 'FL2VA') {
+          alignZh = `目标视频以 <Picture 1> 作为 0.00 秒首帧，并在 ${duration.toFixed(2)} 秒处平滑过渡至 <Picture 2> 尾帧，完整呈现主体动作演变与构图衔接路径。\n\n`;
+          alignEn = `For the target video, <Picture 1> is fully referenced at 0.00s as the opening frame and <Picture 2> is reached seamlessly at ${duration.toFixed(2)}s as the final frame, articulating a physically coherent motion and composition path between both frames.\n\n`;
+        } else if (mode === 'Ref2VA') {
+          alignZh = '【多素材角色锁定 (Ref2VA)】\n- <Picture 1>：锁定核心主角面部特征、发型与服饰纹理（全片保持严格一致）。\n- <Picture 2>（可选）：锁定场景空间布局、材质色调与主光方向。\n- <Video 1>（可选）：参考整体运镜节奏与动作动力学。\n- <Audio 1>（可选）：参考人声声线或环境声底。\n\n';
+          alignEn = '[Multi-Asset Role Assignment (Ref2VA)]\n- <Picture 1>: Locks primary subject facial identity, hairstyle, and wardrobe texture strictly across all shots.\n- <Picture 2> (optional): Defines environment architecture, color palette, and key light direction.\n- <Video 1> (optional): Supplies reference camera rhythm and physical motion dynamics.\n- <Audio 1> (optional): Supplies voice timbre or ambient audio reference.\n\n';
+        }
+
+        const shotLinesZh = [], shotLinesEn = [];
+        const ratioDescZh = ratio === '9:16' ? '9:16 竖屏构图' : ratio === '2.39:1' ? '2.39:1 宽银幕电影构图' : ratio === '1:1' ? '1:1 方形构图' : '16:9 横屏电影构图';
+        const ratioDescEn = ratio === '9:16' ? 'vertical 9:16 framing' : ratio === '2.39:1' ? 'anamorphic 2.39:1 widescreen framing' : ratio === '1:1' ? '1:1 square framing' : 'widescreen 16:9 framing';
+
+        beatsZh.forEach((bZh, idx) => {
+          const bEn = beatsEn[idx];
+          if (idx === 0) {
+            const dlgZh = video.dialogue ? ' 主体自然开口轻声说道：(S1) <d>[中文] [在此填入精准台词。] </d>' : '';
+            const dlgEn = video.dialogue ? ' Speaking naturally on-screen, the subject delivers: (S1) <d>[English] [Insert exact spoken line here.] </d>' : '';
+            shotLinesZh.push(`[Shot 1] ${styleCfg.zh}，${ratioDescZh}。画面中，${bZh}。物理细节真实可感，光线层次与材质肌理清晰。${camCfg.h3Zh}。${dlgZh}`);
+            shotLinesEn.push(`[Shot 1] ${styleCfg.en}, ${ratioDescEn}. The frame captures ${bEn}. Physical materials, micro-expressions, and light falloff behave realistically. ${camCfg.h3En}.${dlgEn}`);
+          } else {
+            const ts = formatH3Timestamp((duration / numShots) * idx);
+            const isLast = idx === beatsZh.length - 1;
+            shotLinesZh.push(`[Shot ${idx + 1}] ${ts}，镜头切至${isLast ? '特写/近景镜头' : '中远景过渡镜头'}，呈现：${bZh}。承接上一镜头的角色外貌、服饰与光影一致性，动作连贯流畅，结尾自然留白收束。`);
+            shotLinesEn.push(`[Shot ${idx + 1}] At ${ts}, the camera cuts to ${isLast ? 'a tight close-up shot' : 'a revealing medium-wide shot'} showing ${bEn}. Character identity, wardrobe, and lighting remain strictly continuous from the prior shot, with fluid physical motion settling cleanly at the end.`);
+          }
+        });
+
+        const guardZh = `${purpose ? `核心创作目标：${purpose}。` : ''}无意外跳切，无画面文字与水印，人物五官、手部结构与服装纹理全程保持稳定不变形。`;
+        const guardEn = `${purpose ? `Creative objective: ${translateSceneToEn(purpose)}. ` : ''}No unexpected cuts. No on-screen text or watermarks. Keep character identity, facial structure, hand anatomy, and wardrobe consistent throughout.`;
+
+        const zhPrompt = [
+          `${alignZh}integrated_multimodal_description:\n${shotLinesZh.join('\n')}\n${guardZh}`,
+          video.audio ? `overall_soundscape:\n${soundZh}。` : 'overall_soundscape:\n保持极简自然环境底噪，与画面物理动作同步。',
+          video.audio ? `non_diegetic_music:\n${musicZh}。` : 'non_diegetic_music:\n无画外配乐（纯写实自然声）。',
+          video.params ? `video_specs:\n模式 ${mode} | 时长 ${duration}s | 画幅 ${ratio} | 分镜数 ${numShots}` : ''
+        ].filter(Boolean).join('\n\n');
+
+        const enPrompt = [
+          `${alignEn}integrated_multimodal_description:\n${shotLinesEn.join('\n')}\n${guardEn}`,
+          video.audio ? `overall_soundscape:\n${soundEn}.` : 'overall_soundscape:\nSubtle, clean natural room/environment tone synchronized to visible motion.',
+          video.audio ? `non_diegetic_music:\n${musicEn}.` : 'non_diegetic_music:\nNone (pure natural diegetic audio only).',
+          video.params ? `video_specs:\nMode ${mode} | Duration ${duration}s | Aspect Ratio ${ratio} | Shots ${numShots}` : ''
+        ].filter(Boolean).join('\n\n');
+
+        return {
+          id: `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          savedId: null, timestamp: Date.now(), idea, purpose,
+          domainKey: 'video', category: 'MiniMax H3 音视频',
+          domainLabel: `MiniMax H3 · ${mode} · ${duration}s`,
+          framework: 'minimax_h3', frameworkName: 'MiniMax H3 音视频',
+          depth: 'standard', lang: 'dual',
+          output: `=== 中文增强提示词 (MiniMax H3) ===\n\n${zhPrompt}\n\n\n=== English Enhanced Prompt (MiniMax H3) ===\n\n${enPrompt}`,
+          bilingualPair: { zh: zhPrompt, en: enPrompt },
+          highlights: ['+中英双语同步', `+H3 ${mode} 官方格式`, '+三要素运镜控制', video.audio ? '+立体声景&配乐' : '+纯自然声', '+身份防漂移约束'],
+          diagnostics: evaluateVideoPromptQuality(idea, purpose, numShots, video),
+          tip: '提示：MiniMax H3 支持原生立体声，复制中文版或英文版到海螺 H3 / API 时请保持音频开启以获得完整音画同步。'
+        };
+      }
+
+      function buildSeedancePrompt(options) {
+        const { idea, purpose, video } = options;
+        const mode = video.mode || 't2v', duration = Number(video.duration || 8), numShots = Number(video.shots || 3), ratio = video.ratio || '16:9';
+        const styleCfg = VIDEO_STYLES[video.style] || VIDEO_STYLES.cinematic;
+        const camCfg = VIDEO_CAMERAS[video.camera] || VIDEO_CAMERAS.tracking;
+        const { soundZh, soundEn, musicZh, musicEn } = inferSoundscape(idea, purpose);
+        const beatsZh = splitIntoBeats(idea, numShots);
+        const beatsEn = beatsZh.map(b => translateSceneToEn(b));
+
+        let assetZh = '', assetEn = '';
+        if (mode === 'multi_ref') {
+          assetZh = '素材角色定义：使用 @Image 1 中的人物作为核心主角，使用 @Image 2 作为场景与光影风格参考，参考 @Video 1 的运镜节奏与动作张力，环境声与配乐自然融合 @Audio 1。\n\n';
+          assetEn = 'Asset Roles: Use the subject in @Image 1 as the main character, use @Image 2 as the environment and lighting style reference, follow the camera rhythm and motion dynamics from @Video 1, and blend ambient audio naturally with @Audio 1.\n\n';
+        } else if (mode === 'i2v') {
+          assetZh = '首尾帧衔接：以 @Image 1 为起始画面自然驱动动态演进（如有尾帧 @Image 2，则平滑收敛至目标构图），严格保持原图主体特征与色调连贯。\n\n';
+          assetEn = 'Start/End Frame Continuity: Animate naturally forward from @Image 1 (transitioning smoothly to @Image 2 if provided as an end frame), preserving exact subject identity and color palette.\n\n';
+        }
+
+        const stepSec = duration / numShots;
+        const shotsZh = [], shotsEn = [];
+        beatsZh.forEach((bZh, idx) => {
+          const bEn = beatsEn[idx];
+          const t0 = Math.round(stepSec * idx), t1 = idx === numShots - 1 ? duration : Math.round(stepSec * (idx + 1));
+          const refTagZh = mode === 'multi_ref' ? '（主体 @Image 1）' : '';
+          const refTagEn = mode === 'multi_ref' ? ' (subject @Image 1)' : '';
+          const dlgZh = (video.dialogue && idx === 0) ? ' 人物自然说出台词 {在此填入自然口语台词}，口型与微表情同步。' : '';
+          const dlgEn = (video.dialogue && idx === 0) ? ' The character looks naturally and says {Insert natural spoken line here} with synchronized lip movement and micro-expressions.' : '';
+          if (idx === 0) {
+            shotsZh.push(`镜头 1（${t0}-${t1}s）：${bZh}${refTagZh}。动作精细到肢体部位与力度节奏，服饰与环境元素随物理规律自然联动。运镜采用${camCfg.sdZh}。${dlgZh}`);
+            shotsEn.push(`Shot 1 (${t0}-${t1}s): ${bEn}${refTagEn}. Body-part movements are articulated with clear range, speed, and physical weight, with garments and surroundings reacting naturally. Camera: ${camCfg.sdEn}.${dlgEn}`);
+          } else if (idx === numShots - 1) {
+            shotsZh.push(`镜头 ${idx + 1}（${t0}-${t1}s）：镜头切至近景/特写，清晰呈现${bZh}。眼神情绪与核心物理细节细腻到位，镜头平稳收束无晃动。`);
+            shotsEn.push(`Shot ${idx + 1} (${t0}-${t1}s): The camera cuts to a crisp close-up capturing ${bEn}. Facial micro-expressions and tactile details stay sharp as the camera settles steadily.`);
+          } else {
+            shotsZh.push(`镜头 ${idx + 1}（${t0}-${t1}s）：镜头流畅切换至中远景，展现${bZh}。空间关系清晰，人物动作自然衔接上一镜头无跳跃。`);
+            shotsEn.push(`Shot ${idx + 1} (${t0}-${t1}s): The camera transitions smoothly to a wider establishing perspective showing ${bEn}, maintaining clean spatial continuity and fluid action flow.`);
+          }
+        });
+
+        const audioZh = video.audio ? `声画同步：原生环境声包含${soundZh}；配乐采用${musicZh}。` : '声画同步：仅保留克制真实的原生环境底噪，无多余画外音。';
+        const audioEn = video.audio ? `Audio & Soundscape: Native ambient sound features ${soundEn}; score features ${musicEn}.` : 'Audio & Soundscape: Clean, grounded natural ambient sound only with no extraneous music.';
+        const globalZh = `全局画质与稳定约束：整段视频呈现${styleCfg.zh}，高清细腻、光影层次丰富。${purpose ? `创作目的对齐：${purpose}。` : ''}人物面部五官与身材比例全程保持稳定不变形，动作自然流畅不僵硬，无穿模、卡顿、闪烁及多余文字水印。`;
+        const globalEn = `Global Quality & Stability Constraints: The entire video features ${styleCfg.en}, high-definition clarity, and rich lighting depth. ${purpose ? `Objective alignment: ${translateSceneToEn(purpose)}. ` : ''}The character's face and body proportions remain stable without deformation; movements are natural and smooth, with no clipping, stutter, flicker, or unwanted text/watermarks.`;
+        const paramLine = video.params ? `--rs 1080p --rt ${ratio} --dur ${duration} --cf ${video.camera === 'fixed' ? 'true' : 'false'}` : '';
+
+        const zhPrompt = [`${assetZh}${shotsZh.join('\n')}`, audioZh, globalZh, paramLine].filter(Boolean).join('\n\n');
+        const enPrompt = [`${assetEn}${shotsEn.join('\n')}`, audioEn, globalEn, paramLine].filter(Boolean).join('\n\n');
+
+        return {
+          id: `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          savedId: null, timestamp: Date.now(), idea, purpose,
+          domainKey: 'video', category: 'Seedance 音视频',
+          domainLabel: `Seedance · ${mode === 'multi_ref' ? '全能参考' : mode === 'i2v' ? '首尾帧' : '文生视频'} · ${duration}s`,
+          framework: 'seedance', frameworkName: 'Seedance 音视频',
+          depth: 'standard', lang: 'dual',
+          output: `=== 中文增强提示词 (Seedance) ===\n\n${zhPrompt}\n\n\n=== English Enhanced Prompt (Seedance) ===\n\n${enPrompt}`,
+          bilingualPair: { zh: zhPrompt, en: enPrompt },
+          highlights: ['+中英双语同步', `+Seedance ${numShots}镜时间轴`, '+运镜与禁动约束', video.audio ? '+音画同步声景' : '+纯净环境声', '+防变形防穿模'],
+          diagnostics: evaluateVideoPromptQuality(idea, purpose, numShots, video),
+          tip: '提示：即梦 Seedance 包含中文台词时建议直接使用中文版提示词；纯视觉镜头可直接复制英文版或中英对照微调。'
+        };
+      }
+
+      function evaluateVideoPromptQuality(idea, purpose, numShots, video) {
+        const raw = `${idea} ${purpose}`;
+        const dimensions = [
+          { name: '分镜运镜', before: /镜头|分镜|特写|远景|推镜|跟拍|航拍|运镜/.test(raw) ? 62 : 24, after: Math.min(98, 92 + (numShots >= 2 ? 4 : 1)) },
+          { name: '目标对齐', before: purpose.length >= 16 ? 68 : purpose.length >= 6 ? 48 : 25, after: purpose ? 96 : 86 },
+          { name: '物理细节', before: /滴落|吹拂|飘|缓慢|节奏|光影|光线|质感/.test(raw) ? 64 : 26, after: 95 },
+          { name: '音画声景', before: /声|配乐|音乐|钢琴|音效|台词|对话/.test(raw) ? 62 : 18, after: video.audio ? 96 : 85 },
+          { name: '稳定护栏', before: /不变形|稳定|穿模|闪烁|禁止|不要|水印/.test(raw) ? 65 : 20, after: 97 }
+        ];
+        const beforeTotal = Math.round(dimensions.reduce((a, d) => a + d.before, 0) / dimensions.length);
+        const afterTotal = Math.round(dimensions.reduce((a, d) => a + d.after, 0) / dimensions.length);
+        return { dimensions, beforeTotal, afterTotal };
+      }
+
+      const DOMAIN_CONFIG = {
+        video: { label: 'AI 视频与分镜', keywords: ['minimax', 'h3', '海螺', 'seedance', '即梦', '视频', '分镜', '运镜', '短片', '镜头', '特写', '航拍', '雨夜', '霓虹', '拔剑', '推镜', '跟拍'], quickAdds: ['强调主体五官与服装全程稳定不变形', '补充雨声/风声环境音与电影感配乐', '镜头平稳推进，禁止画面闪烁与水印'], roleZh: '资深 AI 视频导演与分镜提示词专家', roleEn: 'Senior AI film director and storyboard prompt architect', stepsZh: ['明确景别、主体锚点与物理动作', '按时间轴拆分分镜与运镜节奏', '设计同步环境声效与配乐', '补充画质纹理与防变形约束'], stepsEn: ['Anchor subject identity and observable physics', 'Sequence timeline shots with clear camera moves', 'Design synchronized soundscape and score', 'Specify visual texture and stability guardrails'], constraintsZh: ['只写可见与可听细节，避免空洞形容词', '禁止意外跳切、水印与结构变形'], constraintsEn: ['Describe strictly observable visual and audible events', 'Forbid unexpected cuts, text watermarks, and deformation'], defaultFormatZh: '同步输出中英双语视频提示词' },
+        writing: { label: '写作与文案', keywords: ['写', '文案', '笔记', '小红书', '公众号', '文章', '周报', '日报', '总结', '汇报', '邮件', '演讲', '稿', '标题', '润色', '改写', '种草', '简历'], quickAdds: ['语气真诚自然，去除AI模板腔', '面向普通读者，多用短句与具体细节', '提供 3 个备选标题并控制篇幅'], roleZh: '资深内容策划与专业写作者', roleEn: 'Senior editor and professional writer', stepsZh: ['锚定目标读者关注点与情绪基调', '设计有吸引力的开篇切入点', '围绕核心观点分层展开并配具体细节', '结尾回扣目的并给出行动引导'], stepsEn: ['Anchor on target reader needs and tone', 'Craft an engaging opening hook', 'Develop key points with concrete specifics', 'Close by reinforcing the core goal'], constraintsZh: ['杜绝空洞套话与 AI 模板腔', '逻辑连贯、详略得当', '紧扣用户目的不偏题'], constraintsEn: ['Avoid generic filler and clichés', 'Keep logical flow tight', 'Stay strictly aligned with the objective'], defaultFormatZh: '分段清晰、层次分明的成稿文本' },
+        coding: { label: '编程与架构', keywords: ['代码', '编程', '函数', '重构', 'bug', '报错', '调试', '算法', 'api', '接口', '数据库', 'sql', '前端', '后端', '架构', '脚本', 'python', 'javascript', 'typescript', 'react', 'vue', 'java', 'go', 'rust', '全栈', '性能', '测试'], quickAdds: ['给出完整可直接运行的代码与注释', '说明边界条件、异常处理与复杂度', '保持向后兼容并提供单元测试思路'], roleZh: '资深全栈软件工程师与系统架构师', roleEn: 'Senior full-stack engineer and software architect', stepsZh: ['梳理核心需求、契约与边界条件', '说明模块划分与架构权衡', '编写完整规范可运行代码', '指出边界风险与验证测试步骤'], stepsEn: ['Clarify contracts and critical edge cases', 'Outline architecture and trade-offs', 'Write complete runnable idiomatic code', 'Highlight risks and test steps'], constraintsZh: ['禁止省略核心实现占位', '包含必要错误处理与清晰命名', '优先给出最稳妥默认方案'], constraintsEn: ['Do not omit core logic with TODOs', 'Include proper error handling', 'Recommend one clear default approach'], defaultFormatZh: '包含「设计思路 → 完整代码 → 测试验证」' },
+        business: { label: '产品与商业', keywords: ['产品', 'prd', '需求', '商业', '竞品', '运营', '增长', '市场', '营销', '转化', '留存', '用户', '定价', '变现', 'mvp', '方案', '策略', '创业'], quickAdds: ['聚焦 MVP 最小闭环，明确优先级 P0/P1', '给出可量化的核心评估指标 (KPI)', '补充潜在风险与冷启动获客建议'], roleZh: '资深产品总监与商业策略顾问', roleEn: 'Senior Product Director and strategy advisor', stepsZh: ['明确目标用户画像与核心痛点', '定义价值主张与 P0/P1 优先级', '梳理端到端用户路径或落地步骤', '制定可追踪指标与风险预案'], stepsEn: ['Define target persona and pain points', 'Prioritize scope (P0 MVP vs P1/P2)', 'Map end-to-end journey or roadmap', 'Define measurable KPIs and mitigations'], constraintsZh: ['拒绝空泛黑话，保持可执行性', '明确标注待验证假设', '优先保证逻辑闭环'], constraintsEn: ['Avoid buzzwords; keep recommendations concrete', 'Explicitly call out untested assumptions', 'Focus on high-leverage decisions'], defaultFormatZh: '按「背景目标 → 方案优先级 → 流程 → 指标与风险」输出' },
+        learning: { label: '学习与科普', keywords: ['解释', '科普', '学习', '教程', '原理', '概念', '入门', '怎么学', '路线', '备考', '复习', '英语', '论文', '教我', '文科生', '零基础', '通俗', '类比'], quickAdds: ['多用生活化类比，杜绝堆砌术语', '给出循序渐进的学习路径与练习题', '最后用 3 句话总结核心记忆点'], roleZh: '擅长费曼学习法的金牌导师与科普专家', roleEn: 'Master educator skilled in the Feynman Technique', stepsZh: ['用一句话大白话和生活类比建立直觉', '由浅入深拆解核心原理', '举例并澄清 2 个常见误区', '结尾提供快速自测小问题'], stepsEn: ['Start with a plain-language analogy', 'Unpack mechanics progressively', 'Illustrate with examples and clarify misconceptions', 'Finish with a quick self-check'], constraintsZh: ['匹配学习者基础，术语必配通俗解释', '讲透核心不堆砌词条', '类比贴合本质'], constraintsEn: ['Define every technical term plainly', 'Optimize for intuition over trivia', 'Keep analogies faithful'], defaultFormatZh: '按「直觉类比 → 原理拆解 → 案例避坑 → 总结自测」呈现' },
+        analysis: { label: '调研与决策分析', keywords: ['分析', '调研', '对比', '决策', '选择', '纠结', '利弊', '优缺点', '权衡', '评估', '趋势', '行业', '数据', '风险', '建议', '大厂'], quickAdds: ['使用多维度对比表呈现核心差异', '明确列出隐含假设与最坏情况预案', '给出带条件倾向的最终行动建议'], roleZh: '资深战略分析师与冷静客观的决策顾问', roleEn: 'Senior strategic analyst and decision advisor', stepsZh: ['厘清核心目标、约束与隐含前提', '建立多维度评估矩阵系统对比', '推演 1–3 年二阶效应与最坏兜底', '给出条件化决策建议与下一步行动'], stepsEn: ['Clarify goal, constraints, and hidden assumptions', 'Evaluate options across weighted dimensions', 'Explore second-order consequences', 'Conclude with conditional recommendations'], constraintsZh: ['理性客观，不做和稀泥回答', '区分事实、推演与假设', '直指认知盲区'], constraintsEn: ['Stay analytical without wishy-washy answers', 'Distinguish facts from assumptions', 'Surface blind spots constructively'], defaultFormatZh: '包含「核心拆解 → 对比表 → 长期推演 → 行动建议」' },
+        creative: { label: '创意与策划', keywords: ['创意', '脑暴', '故事', '剧本', '小说', '起名', '命名', 'slogan', '口号', '策划', '活动', '灵感', '世界观', '点子', '广告'], quickAdds: ['提供至少 3 种截然不同的创意方向', '先发散后收敛，标注每个方案的亮点', '避免陈词滥调，追求记忆点与惊喜感'], roleZh: '资深创意总监与跨界策划人', roleEn: 'Executive Creative Director', stepsZh: ['提炼创意内核与记忆锚点', '从至少 3 个不同视角发散构思', '为每个方向提供具体示范内容', '收敛推荐最贴合目的的方案'], stepsEn: ['Distill creative core and anchor', 'Diverge across 3 distinct directions', 'Provide concrete sample executions', 'Converge with a top recommendation'], constraintsZh: ['过滤俗套点子', '紧扣目标受众审美', '展示具体画面或金句'], constraintsEn: ['Filter out first-thought clichés', 'Anchor to target audience', 'Show concrete executions'], defaultFormatZh: '按「创意方向分组 → 综合推荐」输出' },
+        visual: { label: '图像与视觉设计', keywords: ['画', '生图', '绘图', 'midjourney', 'sd', '海报', 'logo', '插画', '摄影', '视觉', 'ui', '设计', '封面', '配图', '配色', '排版'], quickAdds: ['包含主体、构图、光影、材质与色调描述', '同时提供可直接用于生图工具的英文提示词', '明确画面留白与禁止出现的元素'], roleZh: '资深视觉艺术指导与 AI 绘画提示词设计师', roleEn: 'Senior Art Director and visual prompt designer', stepsZh: ['拆解画面主体与视觉焦点', '补充环境氛围、视角与构图', '定义光影、材质、色彩与艺术风格', '输出可直接使用的主提示词与负向排除词'], stepsEn: ['Define subject and visual hierarchy', 'Specify framing and composition', 'Detail lighting, textures, and style', 'Deliver ready-to-use prompt and negatives'], constraintsZh: ['使用具体可渲染视觉词汇', '明确排除杂乱、畸变与水印'], constraintsEn: ['Use concrete visual descriptors', 'Exclude clutter, artifacts, and text'], defaultFormatZh: '输出「视觉拆解 + 中英提示词 + 负向词」' },
+        general: { label: '通用深度推理', keywords: [], quickAdds: ['步骤清晰，给出可直接落地的行动项', '信息不足时先列出关键假设', '避免套话，直接输出高密度干货'], roleZh: '具备跨学科视野与严密结构化思维的资深专家顾问', roleEn: 'Senior interdisciplinary advisor with rigorous structured thinking', stepsZh: ['界定核心问题与成功标准', '拆解为逻辑递进的关键模块', '结合具体案例或实操细节展开', '汇总结论与下一步行动清单'], stepsEn: ['Frame problem and success criteria', 'Break into logical progressive modules', 'Provide concrete specifics and steps', 'Summarize takeaways and next actions'], constraintsZh: ['信息密度优先，杜绝空泛套话', '对不确定部分标注假设而非编造', '严格围绕既定目的输出'], constraintsEn: ['Maximize signal-to-noise ratio', 'State assumptions explicitly', 'Stay aligned with the stated purpose'], defaultFormatZh: '层次清晰的结构化 Markdown' }
       };
 
       const TONE_MAP = {
@@ -1366,21 +1333,22 @@
         accessible: { zh: '通俗易懂、温和友好、深入浅出', en: 'Accessible, friendly, clear, and jargon-free' },
         sharp: { zh: '简洁犀利、直击本质、零废话', en: 'Crisp, direct, high-signal, zero fluff' },
         vivid: { zh: '真诚自然、生动细腻、有画面感与共鸣', en: 'Authentic, vivid, human, and engaging' },
-        critical: { zh: '审慎客观、具备批判性思维、主动提示风险与反例', en: 'Analytical, critical, balanced, actively surfacing trade-offs and risks' }
+        critical: { zh: '审慎客观、具备批判性思维、主动提示风险与反例', en: 'Analytical, critical, balanced, surfacing risks' }
       };
 
       const FORMAT_MAP = {
-        markdown: { zh: '使用层级清晰的 Markdown（标题、加粗关键词、分点列表）组织全文', en: 'Well-structured Markdown with clear headings, bold key terms, and scannable lists' },
-        bullets: { zh: '以精炼的分点行动清单输出，每条直给要点与执行动作', en: 'Concise, actionable bullet-point checklist with one clear takeaway per item' },
-        table: { zh: '核心比较与结构信息优先使用 Markdown 对比表格呈现，再附简要总结', en: 'Use a clean Markdown comparison table for key dimensions, followed by a crisp synthesis' },
-        direct: { zh: '直接交付最终可用成品，省略“好的/当然可以”等开场寒暄与结尾客套', en: 'Deliver the final ready-to-use output directly with zero preamble or sign-off filler' },
-        json: { zh: '仅输出合法、字段语义清晰的标准 JSON 对象，便于程序直接解析（不附加多余解释）', en: 'Return only a valid, cleanly structured JSON object with clear keys and no surrounding commentary' }
+        markdown: { zh: '使用层级清晰的 Markdown 组织全文', en: 'Well-structured Markdown with clear headings and lists' },
+        bullets: { zh: '以精炼的分点行动清单输出', en: 'Concise, actionable bullet-point checklist' },
+        table: { zh: '核心比较优先使用 Markdown 对比表格呈现', en: 'Clean Markdown comparison table followed by synthesis' },
+        direct: { zh: '直接交付最终可用成品，省略开场寒暄与客套', en: 'Deliver final output directly with zero preamble' },
+        json: { zh: '仅输出合法的标准 JSON 对象', en: 'Return only a valid standard JSON object' }
       };
 
       const state = {
-        framework: 'crispe',
+        framework: 'minimax_h3',
         depth: 'standard',
         modules: { cot: true, clarify: false, selfCheck: true, fewShot: false },
+        video: { mode: 'T2VA', style: 'cinematic', camera: 'push_in', shots: '2', duration: '8', ratio: '16:9', audio: true, dialogue: false, params: true },
         activeTab: 'result',
         isEditing: false,
         drawerTab: 'saved',
@@ -1407,6 +1375,16 @@
         quickAddChips: document.getElementById('quickAddChips'),
         frameworkGroup: document.getElementById('frameworkGroup'),
         frameworkHint: document.getElementById('frameworkHint'),
+        videoControlsBox: document.getElementById('videoControlsBox'),
+        videoModelTitle: document.getElementById('videoModelTitle'),
+        videoModeSelect: document.getElementById('videoModeSelect'),
+        videoStyleSelect: document.getElementById('videoStyleSelect'),
+        videoCameraSelect: document.getElementById('videoCameraSelect'),
+        videoShotsSelect: document.getElementById('videoShotsSelect'),
+        videoDurationSelect: document.getElementById('videoDurationSelect'),
+        videoRatioSelect: document.getElementById('videoRatioSelect'),
+        videoToggles: document.getElementById('videoToggles'),
+        mobileTextToggleWrap: document.getElementById('mobileTextToggleWrap'),
         toggleAdvancedBtn: document.getElementById('toggleAdvancedBtn'),
         toggleAdvancedArrow: document.getElementById('toggleAdvancedArrow'),
         advancedControls: document.getElementById('advancedControls'),
@@ -1416,7 +1394,9 @@
         langSelect: document.getElementById('langSelect'),
         moduleToggles: document.getElementById('moduleToggles'),
         generateBtn: document.getElementById('generateBtn'),
-        trySampleBtn: document.getElementById('trySampleBtn'),
+        generateBtnText: document.getElementById('generateBtnText'),
+        tryH3Btn: document.getElementById('tryH3Btn'),
+        trySeedanceBtn: document.getElementById('trySeedanceBtn'),
         openSavedEmptyBtn: document.getElementById('openSavedEmptyBtn'),
 
         tabResult: document.getElementById('tabResult'),
@@ -1438,8 +1418,20 @@
         scoreSummaryBadge: document.getElementById('scoreSummaryBadge'),
         resultView: document.getElementById('resultView'),
         compareView: document.getElementById('compareView'),
+
+        singleOutputWrap: document.getElementById('singleOutputWrap'),
         promptPreviewBox: document.getElementById('promptPreviewBox'),
         promptEditor: document.getElementById('promptEditor'),
+        bilingualOutputWrap: document.getElementById('bilingualOutputWrap'),
+        zhCharBadge: document.getElementById('zhCharBadge'),
+        enCharBadge: document.getElementById('enCharBadge'),
+        copyZhBtn: document.getElementById('copyZhBtn'),
+        copyEnBtn: document.getElementById('copyEnBtn'),
+        promptPreviewZh: document.getElementById('promptPreviewZh'),
+        promptPreviewEn: document.getElementById('promptPreviewEn'),
+        promptEditorZh: document.getElementById('promptEditorZh'),
+        promptEditorEn: document.getElementById('promptEditorEn'),
+
         userTipBanner: document.getElementById('userTipBanner'),
         userTipText: document.getElementById('userTipText'),
         beforeText: document.getElementById('beforeText'),
@@ -1492,11 +1484,11 @@
 
       let toastTimer = null;
       function showToast(msg) {
-        el.toast.textContent = msg;
-        el.toast.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2300);
+        el.toast.textContent = msg; el.toast.classList.add('show');
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2300);
       }
+
+      function isVideoFramework(fw) { return fw === 'minimax_h3' || fw === 'seedance'; }
 
       function detectDomainAndSub(idea, purpose, manualDomain) {
         const combined = `${idea} ${purpose}`.toLowerCase();
@@ -1511,260 +1503,96 @@
           }
           domainKey = bestScore > 0 ? bestKey : 'general';
         }
-        const cfg = DOMAIN_CONFIG[domainKey] || DOMAIN_CONFIG.general;
-        let subIntent = null;
-        if (cfg.subIntents && cfg.subIntents.length) {
-          let bestSub = null, bestSubScore = 0;
-          for (const sub of cfg.subIntents) {
-            let s = 0;
-            for (const kw of sub.match) if (combined.includes(kw.toLowerCase())) s += 1;
-            if (s > bestSubScore) { bestSubScore = s; bestSub = sub; }
-          }
-          subIntent = bestSub;
-        }
-        return { domainKey, cfg, subIntent };
+        return { domainKey, cfg: DOMAIN_CONFIG[domainKey] || DOMAIN_CONFIG.general };
       }
 
-      function inferAudienceAndConstraints(idea, purpose) {
-        const text = `${idea} ${purpose}`;
-        const extractedConstraintsZh = [], extractedConstraintsEn = [];
-        if (/不要.*ai味|去.*ai味|接地气|真诚|口语/i.test(text)) {
-          extractedConstraintsZh.push('严格规避机械式 AI 腔与空洞连接词，保持自然、真实、有温度的人类口吻');
-          extractedConstraintsEn.push('Eliminate robotic AI phrasing; maintain a natural, authentic human voice');
-        }
-        if (/不啰嗦|简明|精简|简洁|1分钟|快速扫|直击|重点/i.test(text)) {
-          extractedConstraintsZh.push('严格控制篇幅与信息密度，直击重点，删除任何冗余铺垫');
-          extractedConstraintsEn.push('Keep length tight and high-signal; cut all unnecessary preamble');
-        }
-        if (/小白|零基础|初中生|文科生|初学者|通俗/i.test(text)) {
-          extractedConstraintsZh.push('假设读者无专业背景，所有概念均配生活化类比，不堆砌未经解释的术语');
-          extractedConstraintsEn.push('Assume no specialist background; pair every technical concept with an intuitive analogy');
-        }
-        if (/兼容|不破坏|平滑|线上|生产/i.test(text)) {
-          extractedConstraintsZh.push('严格保障现有接口与既有行为的向后兼容性，提供低风险渐进方案');
-          extractedConstraintsEn.push('Strictly preserve backward compatibility with existing interfaces and behavior');
-        }
-        if (/点赞|收藏|转化|点击|传播|爆款/i.test(text)) {
-          extractedConstraintsZh.push('强化开篇钩子与可带走的实用价值，提升读者的收藏与转发意愿');
-          extractedConstraintsEn.push('Optimize the opening hook and practical takeaway value to maximize saves and shares');
-        }
-        const m = text.match(/(\d{2,4})\s*(字|词|words)/i);
-        if (m) {
-          extractedConstraintsZh.push(`篇幅严格控制在约 ${m[1]} ${m[2]} 左右`);
-          extractedConstraintsEn.push(`Keep length strictly around ${m[1]} ${m[2]}`);
-        }
-        return { extractedConstraintsZh, extractedConstraintsEn };
-      }
+      function buildSingleLangTextPrompt(options, langMode) {
+        const idea = options.idea.trim(), purpose = options.purpose.trim();
+        const { framework, depth, tone, format, modules, manualDomain } = options;
+        const isEn = langMode === 'en', isBilingual = langMode === 'bilingual';
+        const { cfg } = detectDomainAndSub(idea, purpose, manualDomain);
+        const role = isEn ? cfg.roleEn : cfg.roleZh;
+        const steps = (isEn ? cfg.stepsEn : cfg.stepsZh).slice(0, depth === 'concise' ? 2 : depth === 'deep' ? 4 : 3);
+        const constraints = (isEn ? cfg.constraintsEn : cfg.constraintsZh).slice(0, depth === 'concise' ? 2 : 3);
+        const toneText = (TONE_MAP[tone] || TONE_MAP.professional)[isEn ? 'en' : 'zh'];
+        const formatText = (FORMAT_MAP[format] || { zh: cfg.defaultFormatZh, en: 'Well-structured Markdown' })[isEn ? 'en' : 'zh'];
+        const ideaOut = isEn ? translateSceneToEn(idea) : idea;
+        const purposeOut = isEn && purpose ? translateSceneToEn(purpose) : purpose;
+        const cot = isEn ? 'Think step-by-step before generating the final output.' : (isBilingual ? 'Think step-by-step internally: 先拆解约束与主线，再输出精炼结果。' : '输出前请先分步推理，确保逻辑闭环。');
+        const clarify = isEn ? 'If critical context is missing, ask up to 3 targeted clarifying questions first.' : '如缺少关键前提信息，请先提出不超过 3 个精准澄清问题。';
+        const check = isEn ? 'Self-check goal alignment and remove filler before finalizing.' : '输出前自检是否紧扣目的并去除套话。';
+        const few = isEn ? '[Sample Input] -> [Desired Output]' : '[示例输入] -> [期望风格输出]';
 
-      function inferAudienceText(idea, purpose, domainKey, isEn) {
-        const text = `${idea} ${purpose}`;
-        const patterns = [
-          { re: /老板|领导|总监|管理层|高管|上级/, zh: '决策层 / 团队管理者（关注结果、价值与风险）', en: 'Decision-makers and leadership (focused on outcomes, impact, and risks)' },
-          { re: /打工人|职场|上班族|同事/, zh: '职场人士（追求实用、省时、有共鸣的真实经验）', en: 'Working professionals seeking practical, time-saving, relatable insights' },
-          { re: /小白|零基础|文科生|新手|初学者|初中生|小学生/, zh: '非专业背景初学者（需要直觉化、无术语门槛的表达）', en: 'Beginners without technical background who need intuitive explanations' },
-          { re: /开发者|程序员|工程师|团队评审|研发/, zh: '软件工程师与技术团队（关注清晰边界、可落地与健壮性）', en: 'Software engineers and technical peers focused on clarity and reliability' },
-          { re: /客户|用户|消费者|甲方/, zh: '目标客户 / 终端用户（关注切身收益与清晰行动引导）', en: 'End customers and stakeholders focused on tangible value and clear next steps' }
-        ];
-        for (const p of patterns) if (p.re.test(text)) return isEn ? p.en : p.zh;
-        const defaults = {
-          writing: isEn ? 'Target readers matching the content scenario' : '与当前内容场景匹配的目标读者群',
-          coding: isEn ? 'Engineers who will maintain, test, and run the code' : '负责维护与运行该代码的开发工程师',
-          business: isEn ? 'Product, engineering, and business stakeholders' : '产品、研发及业务决策相关方',
-          learning: isEn ? 'Learners aiming for intuitive, lasting mastery' : '希望真正理解并掌握该主题的学习者',
-          analysis: isEn ? 'Decision-makers seeking objective, structured clarity' : '需要冷静权衡与可执行判断的决策者',
-          creative: isEn ? 'Target audience sensitive to freshness and emotional resonance' : '追求新鲜感与情绪共鸣的目标受众',
-          visual: isEn ? 'Visual design & generative imagery consumers' : '目标视觉受众与图像生成引擎',
-          general: isEn ? 'Readers expecting high-clarity, directly usable answers' : '需要高质量、可直接落地答案的读者'
-        };
-        return defaults[domainKey] || defaults.general;
-      }
-
-      function resolveTone(toneKey, domainKey, purpose, isEn) {
-        if (toneKey && toneKey !== 'auto' && TONE_MAP[toneKey]) return isEn ? TONE_MAP[toneKey].en : TONE_MAP[toneKey].zh;
-        const p = purpose || '';
-        if (/真诚|接地气|生动|共鸣|小红书/.test(p)) return isEn ? TONE_MAP.vivid.en : TONE_MAP.vivid.zh;
-        if (/通俗|易懂|小白|类比/.test(p)) return isEn ? TONE_MAP.accessible.en : TONE_MAP.accessible.zh;
-        if (/简明|不啰嗦|犀利|直接|1分钟/.test(p)) return isEn ? TONE_MAP.sharp.en : TONE_MAP.sharp.zh;
-        if (/冷静|客观|风险|批判|权衡/.test(p)) return isEn ? TONE_MAP.critical.en : TONE_MAP.critical.zh;
-        const map = { writing: 'vivid', coding: 'professional', business: 'sharp', learning: 'accessible', analysis: 'critical', creative: 'vivid', visual: 'professional', general: 'professional' };
-        const chosen = map[domainKey] || 'professional';
-        return isEn ? TONE_MAP[chosen].en : TONE_MAP[chosen].zh;
-      }
-
-      function resolveFormat(formatKey, domainCfg, subIntent, isEn) {
-        if (formatKey && formatKey !== 'auto' && FORMAT_MAP[formatKey]) return isEn ? FORMAT_MAP[formatKey].en : FORMAT_MAP[formatKey].zh;
-        if (isEn) return 'Cleanly structured Markdown with scannable sections, concrete specifics, and directly usable output';
-        return (subIntent && subIntent.defaultFormatZh) || domainCfg.defaultFormatZh;
+        if (framework === 'xml') {
+          return isEn
+            ? `<role>\nYou are a ${role}.\n</role>\n\n<context>\n<idea>${ideaOut}</idea>\n<objective>${purposeOut || 'Deliver an actionable high-quality result.'}</objective>\n</context>\n\n<instructions>\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n- ${cot}` : ''}\n</instructions>\n\n<constraints>\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- ${clarify}` : ''}${modules.selfCheck ? `\n- ${check}` : ''}\n</constraints>\n\n<output_format>\n- Tone: ${toneText}\n- Format: ${formatText}\n</output_format>${modules.fewShot ? `\n\n<examples>\n${few}\n</examples>` : ''}`
+            : `<role>\n你是一位${role}。\n</role>\n\n<context>\n<idea>${idea}</idea>\n<objective>${purpose || '产出清晰可直接落地的结果'}</objective>\n</context>\n\n<workflow>\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n- ${cot}` : ''}\n</workflow>\n\n<constraints>\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- ${clarify}` : ''}${modules.selfCheck ? `\n- ${check}` : ''}\n</constraints>\n\n<output_format>\n- 语气：${toneText}\n- 格式：${formatText}\n</output_format>${modules.fewShot ? `\n\n<examples>\n${few}\n</examples>` : ''}`;
+        }
+        if (framework === 'costar') {
+          return isEn
+            ? `# Context\nAct as a ${role}. Core idea: ${ideaOut}\n\n# Objective\n${purposeOut || 'Deliver a high-impact result.'}\n\n# Style & Steps\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n- ${cot}` : ''}\n\n# Tone\n${toneText}\n\n# Response & Constraints\n- Format: ${formatText}\n${constraints.map(c => `- ${c}`).join('\n')}${modules.selfCheck ? `\n- ${check}` : ''}`
+            : `### C · 背景与角色\n担任${role}。核心想法：${idea}\n\n### O · 核心目的\n${purpose || '产出高质量可落地结果'}\n\n### S · 策略与步骤\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n- ${cot}` : ''}\n\n### T · 语气\n${toneText}\n\n### R · 格式与约束\n- 格式：${formatText}\n${constraints.map(c => `- ${c}`).join('\n')}${modules.selfCheck ? `\n- ${check}` : ''}`;
+        }
+        if (framework === 'rtf') {
+          return isEn
+            ? `**Role:** ${role}.\n\n**Task:** Develop "${ideaOut}" to achieve: ${purposeOut || 'a clear, practical outcome'}.\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}\n\n**Guardrails:**\n${constraints.map(c => `- ${c}`).join('\n')}\n\n**Format:** ${formatText} | Tone: ${toneText}.`
+            : `**角色 (Role)：** ${role}。\n\n**任务 (Task)：** 围绕「${idea}」，达成目的：${purpose || '产出高信噪比可用结果'}。\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}\n\n**约束：**\n${constraints.map(c => `- ${c}`).join('\n')}\n\n**格式 (Format)：** ${formatText}（语气：${toneText}）。`;
+        }
+        if (framework === 'cot') {
+          return isEn
+            ? `# Persona\nYou are a ${role}.\n\n# Input & Goal\n- Idea: ${ideaOut}\n- Objective: ${purposeOut || 'Rigorous, actionable solution.'}\n\n# Chain of Thought\n1. Deconstruct requirements and hidden constraints.\n${steps.map((s, i) => `${i + 2}. ${s}`).join('\n')}\n${steps.length + 2}. ${check}\n\n# Format & Constraints\n- Tone: ${toneText}\n- Format: ${formatText}\n${constraints.map(c => `- ${c}`).join('\n')}\n\n# Few-Shot Slot\n${few}`
+            : `# 角色设定\n你是一位${role}。\n\n# 核心输入与目标\n- 原始想法：${idea}\n- 预期目的：${purpose || '经得起推敲的深度方案'}\n\n# 分步推理协议 (CoT)\n1. 拆解核心诉求与隐含约束；\n${steps.map((s, i) => `${i + 2}. ${s}`).join('\n')}\n${steps.length + 2}. ${check}\n\n# 格式与约束\n- 语气：${toneText}\n- 格式：${formatText}\n${constraints.map(c => `- ${c}`).join('\n')}\n\n# 参考示例槽\n${few}`;
+        }
+        return isEn
+          ? `# Role\nYou are a ${role}.\n\n# Context & Objective\n- Idea: ${ideaOut}\n- Goal: ${purposeOut || 'Transform the idea into a clear deliverable.'}\n\n# Workflow\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n- ${cot}` : ''}\n\n# Constraints\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- ${clarify}` : ''}${modules.selfCheck ? `\n- ${check}` : ''}\n\n# Output Format\n- Tone: ${toneText}\n- Structure: ${formatText}${modules.fewShot ? `\n\n# Examples\n${few}` : ''}`
+          : `# 角色定位\n你是一位${role}。\n\n# 背景与核心目的\n- 原始想法：${idea}\n- 预期目的：${purpose || '转化为清晰高价值的可落地结果'}\n\n# 执行步骤\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n- ${cot}` : ''}\n\n# 约束与避坑\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- ${clarify}` : ''}${modules.selfCheck ? `\n- ${check}` : ''}\n\n# 输出规范\n- 语气风格：${toneText}\n- 呈现格式：${formatText}${modules.fewShot ? `\n\n# 参考示例槽\n${few}` : ''}`;
       }
 
       function buildEnhancedPrompt(options) {
-        const idea = options.idea.trim();
-        const purpose = options.purpose.trim();
-        const { framework, depth, lang, tone, format, modules, manualDomain } = options;
-        const isEn = lang === 'en';
-        const isBilingual = lang === 'bilingual';
+        if (options.framework === 'minimax_h3') return buildMiniMaxH3Prompt(options);
+        if (options.framework === 'seedance') return buildSeedancePrompt(options);
+        const idea = options.idea.trim(), purpose = options.purpose.trim();
+        const { framework, depth, lang, modules, manualDomain } = options;
+        const { domainKey, cfg } = detectDomainAndSub(idea, purpose, manualDomain);
 
-        const { domainKey, cfg, subIntent } = detectDomainAndSub(idea, purpose, manualDomain);
-        const role = isEn ? ((subIntent && subIntent.roleEn) || cfg.roleEn) : ((subIntent && subIntent.roleZh) || cfg.roleZh);
-        const baseSteps = isEn ? ((subIntent && subIntent.stepsEn) || cfg.stepsEn) : ((subIntent && subIntent.stepsZh) || cfg.stepsZh);
-        const baseConstraints = isEn ? ((subIntent && subIntent.constraintsEn) || cfg.constraintsEn) : ((subIntent && subIntent.constraintsZh) || cfg.constraintsZh);
-
-        const { extractedConstraintsZh, extractedConstraintsEn } = inferAudienceAndConstraints(idea, purpose);
-        const audience = inferAudienceText(idea, purpose, domainKey, isEn);
-        const toneText = resolveTone(tone, domainKey, purpose, isEn);
-        const formatText = resolveFormat(format, cfg, subIntent, isEn);
-
-        const stepCount = depth === 'concise' ? 2 : depth === 'deep' ? baseSteps.length : Math.min(3, baseSteps.length);
-        const steps = baseSteps.slice(0, stepCount);
-        const mergedConstraints = [...(isEn ? extractedConstraintsEn : extractedConstraintsZh), ...baseConstraints];
-        const constraintLimit = depth === 'concise' ? 2 : depth === 'deep' ? 5 : 3;
-        const constraints = [...new Set(mergedConstraints)].slice(0, constraintLimit);
-
-        const purposeClauseZh = purpose ? `围绕核心目的「${purpose}」展开，所有内容都必须直接服务于该目标的达成。` : `确保最终产出逻辑严密、可直接落地使用，并显著优于泛泛而谈的常规回答。`;
-        const purposeClauseEn = purpose ? `Every decision and section must directly serve this objective: "${purpose}".` : `Deliver a clear, rigorous, immediately usable result that goes far beyond a generic surface-level answer.`;
-
-        const cotTextZh = isBilingual ? 'Think step-by-step internally before finalizing:先梳理隐含约束、关键取舍与逻辑主线，再呈现精炼的最终结果。' : '在正式输出前，请先进行分步推理：拆解核心要素、识别潜在盲区与权衡取舍，确保逻辑闭环后再呈现最终答案。';
-        const cotTextEn = 'Think step-by-step before generating the final answer: break down key requirements, evaluate trade-offs, and verify logical consistency.';
-        const clarifyTextZh = '如发现完成该任务缺少至关重要的前提信息（例如具体受众、预算、技术环境或篇幅限制），请先提出不超过 3 个精准的澄清问题，待我补充后再生成完整方案；若信息已足够，则直接开始执行。';
-        const clarifyTextEn = 'If critical context is missing to deliver a high-accuracy result, ask at most 3 targeted clarifying questions first before producing the full output; otherwise proceed directly.';
-        const selfCheckTextZh = isBilingual ? 'Self-Verification: 输出前请逐项自检——(1) 是否紧扣预期目的；(2) 是否消除了空洞套话与编造信息；(3) 结构与细节是否可直接复用，若有不足请自我修正后再输出。' : '输出前请进行一次内部自检：① 是否完整回应了原始想法并紧扣预期目的；② 是否存在空泛套话、逻辑跳跃或未经标注的臆测；③ 输出是否可直接拿来使用。确认达标后再呈现最终结果。';
-        const selfCheckTextEn = 'Before finalizing, self-check your response: (1) Does it directly satisfy the stated objective? (2) Have all fluff and unverified assumptions been removed? (3) Is it immediately usable? Refine any weak parts before outputting.';
-        const fewShotTextZh = `[可选：粘贴 1 组你喜欢的参考样例以对齐风格]\n- 示例输入：[在此填入简短参考素材]\n- 期望风格：[在此描述或粘贴理想输出片段]`;
-        const fewShotTextEn = `[Optional: paste 1 reference example to calibrate style]\n- Sample Input: [Brief reference input]\n- Desired Output Style: [Ideal response excerpt]`;
-
-        let output = '';
-        if (framework === 'xml') {
-          output = isEn ? [
-            `<role>\nYou are a ${role}.\n</role>`,
-            `<context>\n<raw_idea>${idea}</raw_idea>\n<objective>${purpose || 'Deliver a high-clarity, directly actionable result.'}</objective>\n<target_audience>${audience}</target_audience>\n</context>`,
-            `<instructions>\n${purposeClauseEn}\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n${steps.length + 1}. ${cotTextEn}` : ''}\n</instructions>`,
-            `<constraints>\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- ${clarifyTextEn}` : ''}${modules.selfCheck ? `\n- ${selfCheckTextEn}` : ''}\n</constraints>`,
-            `<output_format>\n- Tone & Style: ${toneText}\n- Structure: ${formatText}\n</output_format>`,
-            modules.fewShot ? `<examples>\n${fewShotTextEn}\n</examples>` : ''
-          ].filter(Boolean).join('\n\n') : [
-            `<role>\n你是一位${role}。\n</role>`,
-            `<context>\n<idea>${idea}</idea>\n<objective>${purpose || '产出结构清晰、可直接落地的高质量结果'}</objective>\n<audience>${audience}</audience>\n</context>`,
-            `<workflow>\n${purposeClauseZh}\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n${steps.length + 1}. ${cotTextZh}` : ''}\n</workflow>`,
-            `<constraints>\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- ${clarifyTextZh}` : ''}${modules.selfCheck ? `\n- ${selfCheckTextZh}` : ''}\n</constraints>`,
-            `<output_format>\n- 风格语气：${toneText}\n- 呈现形态：${formatText}\n</output_format>`,
-            modules.fewShot ? `<examples>\n${fewShotTextZh}\n</examples>` : ''
-          ].filter(Boolean).join('\n\n');
-        } else if (framework === 'costar') {
-          output = isEn ? [
-            `# Context (Background)\nYou are acting as a ${role}. The core idea to develop is:\n> ${idea}`,
-            `# Objective (Goal)\n${purpose || 'Transform the idea above into an immediately usable, high-impact deliverable.'}\n${purposeClauseEn}`,
-            `# Style & Execution Workflow\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n- Reasoning: ${cotTextEn}` : ''}`,
-            `# Tone\n${toneText}.`,
-            `# Audience\n${audience}.`,
-            `# Response Format & Guardrails\n- Format: ${formatText}\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- Clarification: ${clarifyTextEn}` : ''}${modules.selfCheck ? `\n- Quality Check: ${selfCheckTextEn}` : ''}`,
-            modules.fewShot ? `# Reference Example\n${fewShotTextEn}` : ''
-          ].filter(Boolean).join('\n\n') : [
-            `### C · 背景与角色 (Context)\n请你担任${role}。\n当前需要推进的核心想法是：\n> ${idea}`,
-            `### O · 核心目的 (Objective)\n${purpose || '将上述想法打磨为逻辑严密、可直接落地的高质量成品。'}\n${purposeClauseZh}`,
-            `### S · 表达策略与执行步骤 (Style & Steps)\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n- 思维引导：${cotTextZh}` : ''}`,
-            `### T · 语气基调 (Tone)\n${toneText}。`,
-            `### A · 目标受众 (Audience)\n${audience}。`,
-            `### R · 输出格式与约束 (Response)\n- 格式要求：${formatText}\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- 澄清机制：${clarifyTextZh}` : ''}${modules.selfCheck ? `\n- 质量自检：${selfCheckTextZh}` : ''}`,
-            modules.fewShot ? `### 参考样例 (Few-Shot)\n${fewShotTextZh}` : ''
-          ].filter(Boolean).join('\n\n');
-        } else if (framework === 'rtf') {
-          output = isEn ? [
-            `**Role:** ${role}.`,
-            `**Task:** Based on the idea "${idea}", achieve the following goal: ${purpose || 'deliver a sharp, practical, high-quality outcome'}.\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n- ${cotTextEn}` : ''}`,
-            `**Guardrails:**\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- ${clarifyTextEn}` : ''}${modules.selfCheck ? `\n- ${selfCheckTextEn}` : ''}`,
-            `**Format & Tone:** ${formatText} | Tone: ${toneText} | Audience: ${audience}.`,
-            modules.fewShot ? `**Example Slot:**\n${fewShotTextEn}` : ''
-          ].filter(Boolean).join('\n\n') : [
-            `**角色 (Role)：** 你是一位${role}。`,
-            `**任务 (Task)：** 基于想法「${idea}」，重点达成目的：${purpose || '产出直接可用、高信噪比的专业结果'}。\n请按以下路径执行：\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n- ${cotTextZh}` : ''}`,
-            `**关键约束：**\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- ${clarifyTextZh}` : ''}${modules.selfCheck ? `\n- ${selfCheckTextZh}` : ''}`,
-            `**输出格式 (Format)：** ${formatText}。整体语气保持「${toneText}」，面向「${audience}」。`,
-            modules.fewShot ? `**参考示例：**\n${fewShotTextZh}` : ''
-          ].filter(Boolean).join('\n\n');
-        } else if (framework === 'cot') {
-          output = isEn ? [
-            `# Expert Persona\nYou are a ${role}.`,
-            `# Problem & Objective\n- Core Idea: ${idea}\n- Target Outcome: ${purpose || 'Produce an insightful, rigorously reasoned, actionable deliverable.'}\n- Target Audience: ${audience}`,
-            `# Step-by-Step Reasoning Protocol (Chain of Thought)\nPlease analyze systematically before writing the final output:\n1. **Deconstruct**: Identify core requirements, hidden constraints, and success criteria.\n${steps.map((s, i) => `${i + 2}. **Execute**: ${s}`).join('\n')}\n${steps.length + 2}. **Verify**: ${selfCheckTextEn}`,
-            `# Constraints & Style\n- Tone: ${toneText}\n- Output Format: ${formatText}\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- ${clarifyTextEn}` : ''}`,
-            `# Calibration Example (Few-Shot)\n${fewShotTextEn}`
-          ].filter(Boolean).join('\n\n') : [
-            `# 角色设定\n你是一位${role}。`,
-            `# 核心输入与目标\n- 原始想法：${idea}\n- 预期目的：${purpose || '产出一份经得起推敲、可直接落地的深度方案'}\n- 目标受众：${audience}`,
-            `# 分步推理协议 (Chain of Thought)\n请不要急于直接套用模板，先按以下链路完成深度推演：\n1. **目标拆解**：明确核心诉求、隐含约束与衡量好坏的标准；\n${steps.map((s, i) => `${i + 2}. **深度执行**：${s}`).join('\n')}\n${steps.length + 2}. **复盘校验**：${selfCheckTextZh}`,
-            `# 风格、格式与边界约束\n- 语气风格：${toneText}\n- 输出形态：${formatText}\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- 澄清前置：${clarifyTextZh}` : ''}`,
-            `# 参考校准示例 (Few-Shot)\n${fewShotTextZh}`
-          ].filter(Boolean).join('\n\n');
+        let output = '', bilingualPair = null;
+        if (lang === 'dual') {
+          const zh = buildSingleLangTextPrompt(options, 'zh');
+          const en = buildSingleLangTextPrompt(options, 'en');
+          bilingualPair = { zh, en };
+          output = `=== 中文增强提示词 ===\n\n${zh}\n\n\n=== English Enhanced Prompt ===\n\n${en}`;
         } else {
-          output = isEn ? [
-            `# Role & Capability\nYou are a ${role}.`,
-            `# Background & Objective\n- Core Idea: ${idea}\n- Primary Goal: ${purpose || 'Transform the idea into a clear, actionable, high-value deliverable.'}\n- Target Audience: ${audience}`,
-            `# Execution Workflow\n${purposeClauseEn}\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n- Reasoning Guidance: ${cotTextEn}` : ''}`,
-            `# Constraints & Quality Guardrails\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- Missing-Info Protocol: ${clarifyTextEn}` : ''}${modules.selfCheck ? `\n- Pre-Output Self-Check: ${selfCheckTextEn}` : ''}`,
-            `# Output Specification\n- Tone & Style: ${toneText}\n- Format: ${formatText}`,
-            modules.fewShot ? `# Few-Shot Reference\n${fewShotTextEn}` : ''
-          ].filter(Boolean).join('\n\n') : [
-            `# 角色定位\n你是一位${role}。`,
-            `# 背景与核心目的\n- 原始想法：${idea}\n- 预期目的：${purpose || '将想法转化为清晰、高价值、可直接落地的结果'}\n- 目标受众：${audience}`,
-            `# 执行步骤与要求\n${purposeClauseZh}\n${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}${modules.cot ? `\n- 深度推理要求：${cotTextZh}` : ''}`,
-            `# 约束与避坑指南\n${constraints.map(c => `- ${c}`).join('\n')}${modules.clarify ? `\n- 信息澄清机制：${clarifyTextZh}` : ''}${modules.selfCheck ? `\n- 输出前自检：${selfCheckTextZh}` : ''}`,
-            `# 输出规范\n- 语气风格：${toneText}\n- 呈现格式：${formatText}`,
-            modules.fewShot ? `# 参考示例槽 (Few-Shot)\n${fewShotTextZh}` : ''
-          ].filter(Boolean).join('\n\n');
+          output = buildSingleLangTextPrompt(options, lang);
         }
 
         const diagnostics = evaluatePromptQuality(idea, purpose, output, { framework, depth, modules });
-        const highlights = ['+专家角色锚定', `+${cfg.label}方法论`];
+        const highlights = [bilingualPair ? '+中英双语同步' : '+专家角色锚定', `+${cfg.label}方法论`, '+结构化格式'];
         if (purpose) highlights.push('+目标强对齐');
-        if (modules.cot || framework === 'cot') highlights.push('+CoT思维链');
-        if (modules.selfCheck || framework === 'cot') highlights.push('+质量自检');
-        if (modules.clarify) highlights.push('+缺失反问');
-        if (modules.fewShot || framework === 'cot') highlights.push('+Few-Shot槽位');
-        highlights.push('+结构化格式');
-
-        let tip = '';
-        if (!purpose) tip = '你还没有填写「你的目的」。补充目标受众、期望效果或最不想看到的内容，可以让提示词精准度再提升 15% 左右。';
-        else if (idea.length < 15) tip = '你的「想法」比较简短。如果补充 1–2 个具体背景细节，模型执行会更贴近预期。';
-        else if (modules.fewShot || framework === 'cot') tip = '当前提示词已预留 [参考示例槽]，粘贴 1 段参考范例替换占位符后，风格还原度会显著提高。';
-
         return {
           id: `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          savedId: null,
-          timestamp: Date.now(),
-          idea,
-          purpose,
-          domainKey,
-          category: cfg.label,
-          domainLabel: subIntent ? `${cfg.label} · ${subIntent.label}` : cfg.label,
-          framework,
+          savedId: null, timestamp: Date.now(), idea, purpose, domainKey,
+          category: cfg.label, domainLabel: cfg.label, framework,
           frameworkName: (FRAMEWORKS.find(f => f.id === framework) || FRAMEWORKS[0]).name,
-          depth,
-          lang,
-          output,
-          highlights,
-          diagnostics,
-          tip
+          depth, lang, output, bilingualPair, highlights, diagnostics,
+          tip: !purpose ? '补充「你的目的」可让提示词精准度再提升 15% 左右。' : ''
         };
       }
 
       function evaluatePromptQuality(idea, purpose, enhanced, opts) {
         const raw = `${idea} ${purpose}`;
-        const hasRoleRaw = /作为|扮演|专家|顾问|工程师|老师|身份/.test(raw) ? 72 : 20;
-        const hasGoalRaw = purpose.length >= 16 ? 68 : purpose.length >= 6 ? 48 : 25;
-        const hasWorkflowRaw = /步骤|首先|然后|分点|拆解|流程/.test(raw) ? 62 : 22;
-        const hasConstraintRaw = /不要|禁止|避免|控制|必须|不超过|拒绝/.test(raw) ? 66 : 24;
-        const hasFormatRaw = /表格|清单|json|markdown|格式|标题|分段/i.test(raw) ? 65 : 22;
         const depthBonus = opts.depth === 'deep' ? 5 : opts.depth === 'concise' ? -4 : 2;
         const dimensions = [
-          { name: '角色清晰', before: hasRoleRaw, after: Math.min(98, 92 + depthBonus) },
-          { name: '目标对齐', before: hasGoalRaw, after: Math.min(98, (purpose ? 93 : 82) + depthBonus) },
-          { name: '执行路径', before: hasWorkflowRaw, after: Math.min(99, 86 + (opts.modules.cot || opts.framework === 'cot' ? 8 : 0) + depthBonus) },
-          { name: '约束护栏', before: hasConstraintRaw, after: Math.min(98, 86 + (opts.modules.selfCheck ? 6 : 0) + (opts.modules.clarify ? 4 : 0) + depthBonus) },
-          { name: '格式可控', before: hasFormatRaw, after: Math.min(98, 90 + (opts.framework === 'xml' || opts.framework === 'crispe' ? 5 : 2)) }
+          { name: '角色清晰', before: /作为|扮演|专家|顾问/.test(raw) ? 70 : 20, after: Math.min(98, 92 + depthBonus) },
+          { name: '目标对齐', before: purpose.length >= 16 ? 68 : purpose.length >= 6 ? 48 : 25, after: Math.min(98, (purpose ? 93 : 82) + depthBonus) },
+          { name: '执行路径', before: /步骤|首先|分点|拆解/.test(raw) ? 62 : 22, after: Math.min(99, 86 + (opts.modules.cot ? 8 : 0) + depthBonus) },
+          { name: '约束护栏', before: /不要|禁止|避免|必须/.test(raw) ? 66 : 24, after: Math.min(98, 86 + (opts.modules.selfCheck ? 6 : 0) + depthBonus) },
+          { name: '格式可控', before: /表格|清单|json|markdown|格式/i.test(raw) ? 65 : 22, after: 94 }
         ];
-        const beforeTotal = Math.round(dimensions.reduce((a, d) => a + d.before, 0) / dimensions.length);
-        const afterTotal = Math.round(dimensions.reduce((a, d) => a + d.after, 0) / dimensions.length);
-        return { dimensions, beforeTotal, afterTotal };
+        return {
+          dimensions,
+          beforeTotal: Math.round(dimensions.reduce((a, d) => a + d.before, 0) / dimensions.length),
+          afterTotal: Math.round(dimensions.reduce((a, d) => a + d.after, 0) / dimensions.length)
+        };
       }
 
       function estimateTokens(text) {
@@ -1777,107 +1605,78 @@
       }
 
       function renderFormattedPrompt(text) {
-        return text.split('\n').map(line => {
+        return String(text || '').split('\n').map(line => {
           const safe = escapeHtml(line);
           if (/^\s*&lt;\/?[a-zA-Z0-9_-]+&gt;\s*$/.test(safe)) return `<span class="prompt-xml-tag">${safe}</span>`;
           let formatted = safe.replace(/(&lt;\/?[a-zA-Z0-9_-]+&gt;)/g, '<span class="prompt-xml-tag">$1</span>');
-          if (/^#{1,3}\s+/.test(safe)) formatted = `<span class="prompt-heading">${formatted}</span>`;
+          if (/^(#{1,3}\s+|integrated_multimodal_description:|overall_soundscape:|non_diegetic_music:|video_specs:|素材角色定义：|Asset Roles:|全局画质与稳定约束：|Global Quality &amp; Stability Constraints:|声画同步：|Audio &amp; Soundscape:)/.test(safe)) {
+            formatted = `<span class="prompt-heading">${formatted}</span>`;
+          }
+          formatted = formatted.replace(/(\[Shot \d+\]|镜头 \d+（[^）]+）|Shot \d+ \([^)]+\)|@[A-Za-z]+ \d+|&lt;Picture \d+&gt;|&lt;Video \d+&gt;|&lt;Audio \d+&gt;)/g, '<span class="prompt-xml-tag">$1</span>');
           formatted = formatted.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-          formatted = formatted.replace(/(\[[^\]\n]{2,40}\])/g, '<span class="prompt-placeholder">$1</span>');
+          formatted = formatted.replace(/(\[[^\]\n]{2,42}\]|\{[^}\n]{2,42}\})/g, '<span class="prompt-placeholder">$1</span>');
           return formatted;
         }).join('\n');
       }
 
       function suggestDefaultTitle(item) {
-        const snippet = (item.idea || '').replace(/\s+/g, ' ').slice(0, 18);
-        return snippet.length < (item.idea || '').length ? `${snippet}…` : snippet || item.domainLabel || '未命名增强提示词';
+        const prefix = isVideoFramework(item.framework) ? `${item.frameworkName.split(' ')[0]} · ` : '';
+        const snippet = (item.idea || '').replace(/\s+/g, ' ').slice(0, 16);
+        return `${prefix}${snippet.length < (item.idea || '').length ? `${snippet}…` : snippet || '未命名提示词'}`;
       }
 
       function formatPromptAsMarkdown(item) {
-        return [
+        const head = [
           `# ${item.title || item.domainLabel || '增强提示词'}`,
           '',
           `- **分类**：${item.category || item.domainLabel || '未分类'}`,
-          `- **框架**：${item.frameworkName || item.framework}`,
+          `- **框架/模型**：${item.frameworkName || item.framework}`,
           item.tags && item.tags.length ? `- **标签**：${item.tags.join(' / ')}` : '',
           item.note ? `- **备注**：${item.note}` : '',
           '',
           `## 原始输入`,
           `- **想法**：${item.idea}`,
           `- **目的**：${item.purpose || '（未填写）'}`,
-          '',
-          `## 增强型提示词`,
-          '',
-          '```markdown',
-          item.output,
-          '```',
           ''
-        ].filter(line => line !== '').join('\n');
+        ].filter(Boolean);
+        if (item.bilingualPair) {
+          return [...head, '## 中文增强提示词', '', '```text', item.bilingualPair.zh, '```', '', '## English Enhanced Prompt', '', '```text', item.bilingualPair.en, '```', ''].join('\n');
+        }
+        return [...head, '## 增强型提示词', '', '```markdown', item.output, '```', ''].join('\n');
       }
 
       function downloadFile(filename, content, mime) {
         const blob = new Blob([content], { type: mime });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
         URL.revokeObjectURL(url);
       }
 
       async function pushSavedPromptToGitHub(item) {
         const { repo, folder, token } = state.ghConfig;
-        if (!repo || !token) {
-          el.ghSyncBox.classList.remove('hidden');
-          showToast('请先填写 GitHub 仓库与 Token 后保存配置');
-          return;
-        }
-        const safeSlug = (item.title || 'prompt')
-          .toLowerCase()
-          .replace(/[^\w\u4e00-\u9fa5-]+/g, '-')
-          .replace(/^-+|-+$/g, '')
-          .slice(0, 40) || `prompt-${Date.now()}`;
-        const datePrefix = new Date().toISOString().slice(0, 10);
-        const dir = (folder || 'prompts').replace(/^\/+|\/+$/g, '');
-        const filePath = `${dir}/${datePrefix}-${safeSlug}.md`;
-        const contentMd = formatPromptAsMarkdown(item);
-        const bytes = new TextEncoder().encode(contentMd);
-        let binary = '';
-        bytes.forEach(b => { binary += String.fromCharCode(b); });
+        if (!repo || !token) { el.ghSyncBox.classList.remove('hidden'); showToast('请先填写 GitHub 仓库与 Token'); return; }
+        const safeSlug = (item.title || 'prompt').toLowerCase().replace(/[^\w\u4e00-\u9fa5-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || `prompt-${Date.now()}`;
+        const filePath = `${(folder || 'prompts').replace(/^\/+|\/+$/g, '')}/${new Date().toISOString().slice(0, 10)}-${safeSlug}.md`;
+        const bytes = new TextEncoder().encode(formatPromptAsMarkdown(item));
+        let binary = ''; bytes.forEach(b => { binary += String.fromCharCode(b); });
         const base64Content = btoa(binary);
 
         showToast('正在提交到 GitHub 仓库...');
         try {
           const apiBase = `https://api.github.com/repos/${repo}/contents/${encodeURIComponent(filePath).replace(/%2F/g, '/')}`;
           let existingSha = null;
-          const checkRes = await fetch(apiBase, {
-            headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
-          });
-          if (checkRes.ok) {
-            const existing = await checkRes.json();
-            existingSha = existing.sha;
-          }
-          const body = {
-            message: `${existingSha ? 'docs: update' : 'feat: save'} prompt "${item.title}"`,
-            content: base64Content
-          };
+          const checkRes = await fetch(apiBase, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' } });
+          if (checkRes.ok) existingSha = (await checkRes.json()).sha;
+          const body = { message: `${existingSha ? 'docs: update' : 'feat: save'} prompt "${item.title}"`, content: base64Content };
           if (existingSha) body.sha = existingSha;
-
           const putRes = await fetch(apiBase, {
             method: 'PUT',
-            headers: {
-              Authorization: `Bearer ${token}`,
-              Accept: 'application/vnd.github+json',
-              'Content-Type': 'application/json'
-            },
+            headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
             body: JSON.stringify(body)
           });
-          if (!putRes.ok) {
-            const err = await putRes.json().catch(() => ({}));
-            throw new Error(err.message || `HTTP ${putRes.status}`);
-          }
+          if (!putRes.ok) throw new Error(((await putRes.json().catch(() => ({}))).message) || `HTTP ${putRes.status}`);
           showToast(`已成功同步到 ${repo}/${filePath}`);
         } catch (err) {
           showToast(`GitHub 同步失败：${err.message || '请检查仓库名或 Token 权限'}`);
@@ -1896,6 +1695,37 @@
         }).join('');
         const current = FRAMEWORKS.find(f => f.id === state.framework);
         el.frameworkHint.textContent = current ? current.hint : '';
+        syncFrameworkControlsVisibility();
+      }
+
+      function syncFrameworkControlsVisibility() {
+        const isVid = isVideoFramework(state.framework);
+        el.videoControlsBox.classList.toggle('hidden', !isVid);
+        el.advancedControls.classList.toggle('hidden', isVid);
+        el.mobileTextToggleWrap.classList.toggle('hidden', isVid);
+        if (isVid) {
+          el.videoModelTitle.textContent = state.framework === 'minimax_h3' ? 'MiniMax H3（海螺 3）专属参数' : 'Seedance（即梦）专属参数';
+          el.generateBtnText.textContent = `生成 ${state.framework === 'minimax_h3' ? 'MiniMax H3' : 'Seedance'} 中英双语提示词`;
+          const modes = VIDEO_MODES[state.framework] || VIDEO_MODES.minimax_h3;
+          if (!modes.some(m => m.value === state.video.mode)) state.video.mode = modes[0].value;
+          el.videoModeSelect.innerHTML = modes.map(m => `<option value="${m.value}">${escapeHtml(m.label)}</option>`).join('');
+          el.videoModeSelect.value = state.video.mode;
+          el.videoStyleSelect.value = state.video.style;
+          el.videoCameraSelect.value = state.video.camera;
+          el.videoShotsSelect.value = state.video.shots;
+          el.videoDurationSelect.value = state.video.duration;
+          el.videoRatioSelect.value = state.video.ratio;
+          renderVideoToggles();
+        } else {
+          el.generateBtnText.textContent = '生成增强提示词';
+        }
+      }
+
+      function renderVideoToggles() {
+        el.videoToggles.innerHTML = VIDEO_TOGGLES.map(t => {
+          const active = !!state.video[t.id];
+          return `<button type="button" data-vmod="${t.id}" aria-pressed="${active}" class="chip ${active ? 'chip-active' : ''}"><span>${active ? '✓' : '+'}</span><span>${escapeHtml(t.label)}</span></button>`;
+        }).join('');
       }
 
       function renderDepthButtons() {
@@ -1910,17 +1740,16 @@
       }
 
       function updateLiveDetection() {
-        const idea = el.ideaInput.value.trim();
-        const purpose = el.purposeInput.value.trim();
+        const idea = el.ideaInput.value.trim(), purpose = el.purposeInput.value.trim();
         el.ideaCharCount.textContent = `${idea.length} 字`;
-        const { domainKey, cfg, subIntent } = detectDomainAndSub(idea, purpose, el.domainSelect.value);
+        const effectiveDomain = isVideoFramework(state.framework) ? 'video' : el.domainSelect.value;
+        const { domainKey, cfg } = detectDomainAndSub(idea, purpose, effectiveDomain);
         if (idea.length > 0) {
-          const label = subIntent ? `${cfg.label} · ${subIntent.label}` : cfg.label;
-          el.detectedDomainBadge.textContent = el.domainSelect.value === 'auto' ? `识别：${label}` : `场景：${label}`;
+          el.detectedDomainBadge.textContent = isVideoFramework(state.framework)
+            ? `模式：${state.framework === 'minimax_h3' ? 'MiniMax H3' : 'Seedance'} · 中英双语`
+            : `场景：${cfg.label}`;
           el.detectedDomainBadge.classList.remove('hidden');
-        } else {
-          el.detectedDomainBadge.classList.add('hidden');
-        }
+        } else el.detectedDomainBadge.classList.add('hidden');
         const chips = (DOMAIN_CONFIG[domainKey] || DOMAIN_CONFIG.general).quickAdds;
         el.quickAddChips.innerHTML = chips.map(text => `<button type="button" data-quick-add="${escapeHtml(text)}" class="chip">+ ${escapeHtml(text)}</button>`).join('');
       }
@@ -1934,8 +1763,18 @@
       }
 
       function syncEditModeUI() {
-        el.promptPreviewBox.classList.toggle('hidden', state.isEditing);
-        el.promptEditor.classList.toggle('hidden', !state.isEditing);
+        const isDual = Boolean(state.currentResult && state.currentResult.bilingualPair);
+        el.singleOutputWrap.classList.toggle('hidden', isDual);
+        el.bilingualOutputWrap.classList.toggle('hidden', !isDual);
+        if (isDual) {
+          el.promptPreviewZh.classList.toggle('hidden', state.isEditing);
+          el.promptPreviewEn.classList.toggle('hidden', state.isEditing);
+          el.promptEditorZh.classList.toggle('hidden', !state.isEditing);
+          el.promptEditorEn.classList.toggle('hidden', !state.isEditing);
+        } else {
+          el.promptPreviewBox.classList.toggle('hidden', state.isEditing);
+          el.promptEditor.classList.toggle('hidden', !state.isEditing);
+        }
         el.toggleEditModeBtn.textContent = state.isEditing ? '完成编辑' : '编辑微调';
       }
 
@@ -1945,7 +1784,7 @@
         el.drawerSavedBadge.textContent = String(state.savedPrompts.length);
         el.drawerHistoryBadge.textContent = String(state.history.length);
         el.openSavedEmptyBtn.classList.toggle('hidden', state.savedPrompts.length === 0);
-        if (state.savedPrompts.length > 0) el.openSavedEmptyBtn.textContent = `打开提示词库（已存 ${state.savedPrompts.length} 条）`;
+        if (state.savedPrompts.length > 0) el.openSavedEmptyBtn.textContent = `打开提示词库 (${state.savedPrompts.length})`;
       }
 
       function syncSavedIndicator() {
@@ -1978,8 +1817,19 @@
         el.tokenStats.textContent = `${res.output.length} 字 · ~${estimateTokens(res.output)} tokens`;
         el.scoreSummaryBadge.textContent = `质量 ${res.diagnostics.afterTotal} 分 (+${res.diagnostics.afterTotal - res.diagnostics.beforeTotal})`;
 
-        el.promptPreviewBox.innerHTML = renderFormattedPrompt(res.output);
-        el.promptEditor.value = res.output;
+        if (res.bilingualPair) {
+          el.copyBtnText.textContent = '复制中英全部';
+          el.zhCharBadge.textContent = `${res.bilingualPair.zh.length} 字`;
+          el.enCharBadge.textContent = `${res.bilingualPair.en.length} chars`;
+          el.promptPreviewZh.innerHTML = renderFormattedPrompt(res.bilingualPair.zh);
+          el.promptPreviewEn.innerHTML = renderFormattedPrompt(res.bilingualPair.en);
+          el.promptEditorZh.value = res.bilingualPair.zh;
+          el.promptEditorEn.value = res.bilingualPair.en;
+        } else {
+          el.copyBtnText.textContent = '复制提示词';
+          el.promptPreviewBox.innerHTML = renderFormattedPrompt(res.output);
+          el.promptEditor.value = res.output;
+        }
         syncEditModeUI();
 
         if (res.tip) { el.userTipText.textContent = res.tip; el.userTipBanner.classList.remove('hidden'); }
@@ -2006,12 +1856,8 @@
       function openSaveModal(sourceItem, existingSaved = null) {
         if (!sourceItem) return;
         state.editingSavedTarget = { sourceItem, existingSaved };
-        const existingCats = new Set([
-          ...Object.values(DOMAIN_CONFIG).map(c => c.label),
-          ...state.savedPrompts.map(s => s.category).filter(Boolean)
-        ]);
+        const existingCats = new Set(['MiniMax H3 音视频', 'Seedance 音视频', ...Object.values(DOMAIN_CONFIG).map(c => c.label), ...state.savedPrompts.map(s => s.category).filter(Boolean)]);
         el.saveCategoryDatalist.innerHTML = [...existingCats].map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
-
         if (existingSaved) {
           el.saveModalTitle.textContent = '更新已保存的提示词';
           el.saveTitleInput.value = existingSaved.title;
@@ -2025,7 +1871,7 @@
           el.saveModalTitle.textContent = '保存到提示词库';
           el.saveTitleInput.value = suggestDefaultTitle(sourceItem);
           el.saveCategoryInput.value = sourceItem.category || '通用深度推理';
-          const defaultTags = [sourceItem.frameworkName.split(' ')[0], (sourceItem.domainLabel || '').split('·').pop().trim()].filter(Boolean);
+          const defaultTags = [sourceItem.frameworkName.split(' ')[0], sourceItem.bilingualPair ? '中英双语' : ''].filter(Boolean);
           el.saveTagsInput.value = [...new Set(defaultTags)].join(', ');
           el.saveNoteInput.value = '';
           el.saveFavCheck.checked = false;
@@ -2036,10 +1882,7 @@
         setTimeout(() => el.saveTitleInput.focus(), 40);
       }
 
-      function closeSaveModal() {
-        el.saveModal.classList.add('hidden');
-        state.editingSavedTarget = null;
-      }
+      function closeSaveModal() { el.saveModal.classList.add('hidden'); state.editingSavedTarget = null; }
 
       function commitSave(forceNew = false) {
         const target = state.editingSavedTarget;
@@ -2048,52 +1891,35 @@
         if (!title) { el.saveTitleInput.focus(); showToast('请填写提示词标题'); return; }
         const category = el.saveCategoryInput.value.trim() || '未分类';
         const tags = el.saveTagsInput.value.split(/[,，、\s]+/).map(t => t.trim()).filter(Boolean).slice(0, 8);
-        const note = el.saveNoteInput.value.trim();
-        const favorite = el.saveFavCheck.checked;
-        const src = target.sourceItem;
-        const now = Date.now();
+        const note = el.saveNoteInput.value.trim(), favorite = el.saveFavCheck.checked;
+        const src = target.sourceItem, now = Date.now();
 
         if (!forceNew && target.existingSaved) {
           const idx = state.savedPrompts.findIndex(s => s.id === target.existingSaved.id);
           if (idx !== -1) {
             state.savedPrompts[idx] = {
-              ...state.savedPrompts[idx],
-              title, category, tags, note, favorite,
-              idea: src.idea, purpose: src.purpose, output: src.output,
-              framework: src.framework, frameworkName: src.frameworkName,
-              domainKey: src.domainKey, domainLabel: src.domainLabel,
-              depth: src.depth, lang: src.lang, diagnostics: src.diagnostics, highlights: src.highlights,
-              updatedAt: now
+              ...state.savedPrompts[idx], title, category, tags, note, favorite,
+              idea: src.idea, purpose: src.purpose, output: src.output, bilingualPair: src.bilingualPair || null,
+              framework: src.framework, frameworkName: src.frameworkName, domainKey: src.domainKey, domainLabel: src.domainLabel,
+              depth: src.depth, lang: src.lang, diagnostics: src.diagnostics, highlights: src.highlights, updatedAt: now
             };
           }
           writeStore(SAVED_KEY, state.savedPrompts);
           if (state.currentResult && state.currentResult.savedId === target.existingSaved.id) syncSavedIndicator();
-          updateCountsUI();
-          renderDrawer();
-          closeSaveModal();
-          showToast(`已更新「${title}」`);
-          return;
+          updateCountsUI(); renderDrawer(); closeSaveModal(); showToast(`已更新「${title}」`); return;
         }
 
         const newRecord = {
           id: `saved_${now}_${Math.random().toString(36).slice(2, 6)}`,
-          title, category, tags, note, favorite,
-          createdAt: now, updatedAt: now,
-          idea: src.idea, purpose: src.purpose, output: src.output,
-          framework: src.framework, frameworkName: src.frameworkName,
-          domainKey: src.domainKey, domainLabel: src.domainLabel,
+          title, category, tags, note, favorite, createdAt: now, updatedAt: now,
+          idea: src.idea, purpose: src.purpose, output: src.output, bilingualPair: src.bilingualPair || null,
+          framework: src.framework, frameworkName: src.frameworkName, domainKey: src.domainKey, domainLabel: src.domainLabel,
           depth: src.depth, lang: src.lang, diagnostics: src.diagnostics, highlights: src.highlights
         };
         state.savedPrompts.unshift(newRecord);
         writeStore(SAVED_KEY, state.savedPrompts);
-        if (state.currentResult && state.currentResult.id === src.id) {
-          state.currentResult.savedId = newRecord.id;
-          syncSavedIndicator();
-        }
-        updateCountsUI();
-        renderDrawer();
-        closeSaveModal();
-        showToast(`已存入提示词库：${title}`);
+        if (state.currentResult && state.currentResult.id === src.id) { state.currentResult.savedId = newRecord.id; syncSavedIndicator(); }
+        updateCountsUI(); renderDrawer(); closeSaveModal(); showToast(`已存入提示词库：${title}`);
       }
 
       function renderDrawer() {
@@ -2103,22 +1929,18 @@
         el.drawerTabHistory.classList.toggle('active', !isSavedTab);
         el.savedPanelControls.classList.toggle('hidden', !isSavedTab);
         el.historyPanelControls.classList.toggle('hidden', isSavedTab);
-        if (isSavedTab) renderSavedList();
-        else renderHistoryList();
+        if (isSavedTab) renderSavedList(); else renderHistoryList();
       }
 
       function renderSavedList() {
         const categories = [...new Set(state.savedPrompts.map(s => s.category || '未分类'))];
-        if (state.savedCategoryFilter !== 'ALL' && state.savedCategoryFilter !== 'FAV' && !categories.includes(state.savedCategoryFilter)) {
-          state.savedCategoryFilter = 'ALL';
-        }
+        if (state.savedCategoryFilter !== 'ALL' && state.savedCategoryFilter !== 'FAV' && !categories.includes(state.savedCategoryFilter)) state.savedCategoryFilter = 'ALL';
         const buttons = [
           { key: 'ALL', label: `全部 (${state.savedPrompts.length})` },
           { key: 'FAV', label: `★ 收藏 (${state.savedPrompts.filter(s => s.favorite).length})` },
           ...categories.map(c => ({ key: c, label: `${c} (${state.savedPrompts.filter(s => (s.category || '未分类') === c).length})` }))
         ];
         el.savedCategoryBar.innerHTML = buttons.map(b => `<button type="button" data-cat-filter="${escapeHtml(b.key)}" class="chip ${state.savedCategoryFilter === b.key ? 'chip-active' : ''}">${escapeHtml(b.label)}</button>`).join('');
-
         const kb = (new Blob([JSON.stringify(state.savedPrompts)]).size / 1024).toFixed(1);
         el.storageStatsText.textContent = `${storageMode === 'local' ? '本地已持久化' : '内存暂存'} · ${state.savedPrompts.length} 条 (${kb} KB)`;
 
@@ -2129,12 +1951,10 @@
           if (!query) return true;
           return `${item.title} ${item.category} ${(item.tags || []).join(' ')} ${item.note || ''} ${item.idea} ${item.purpose} ${item.output}`.toLowerCase().includes(query);
         });
-
         if (!filtered.length) {
-          el.drawerList.innerHTML = `<div class="label-muted" style="text-align:center; padding: 48px 12px;">${state.savedPrompts.length === 0 ? '提示词库还是空的，生成提示词后点击「存入库」即可归档。' : '没有匹配的提示词，试试切换分类或清空搜索词。'}</div>`;
+          el.drawerList.innerHTML = `<div class="label-muted" style="text-align:center; padding: 48px 12px;">${state.savedPrompts.length === 0 ? '提示词库还是空的，生成提示词后点击「存入库」即可归档。' : '没有匹配的提示词。'}</div>`;
           return;
         }
-
         const hasGh = Boolean(state.ghConfig.repo && state.ghConfig.token);
         el.drawerList.innerHTML = filtered.map(item => {
           const timeStr = new Date(item.updatedAt || item.createdAt).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -2173,10 +1993,7 @@
       function renderHistoryList() {
         const query = (el.historySearch.value || '').trim().toLowerCase();
         const filtered = state.history.filter(item => !query || `${item.idea} ${item.purpose} ${item.domainLabel} ${item.frameworkName}`.toLowerCase().includes(query));
-        if (!filtered.length) {
-          el.drawerList.innerHTML = `<div class="label-muted" style="text-align:center; padding: 48px 12px;">暂无生成历史</div>`;
-          return;
-        }
+        if (!filtered.length) { el.drawerList.innerHTML = `<div class="label-muted" style="text-align:center; padding: 48px 12px;">暂无生成历史</div>`; return; }
         el.drawerList.innerHTML = filtered.map(item => {
           const timeStr = new Date(item.timestamp).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
           return `
@@ -2189,7 +2006,6 @@
                 <span class="label-muted">${timeStr}</span>
               </div>
               <div style="font-size: 12.5px; line-height: 1.5;">${escapeHtml(item.idea)}</div>
-              ${item.purpose ? `<div class="label-muted">目的：${escapeHtml(item.purpose)}</div>` : ''}
               <div class="row-between" style="padding-top: 6px; border-top: 1px solid var(--card-border);">
                 <div class="flex-wrap-gap">
                   <button type="button" data-hist-load="${item.id}" class="btn-secondary">载入</button>
@@ -2207,43 +2023,31 @@
         if (!idea) { el.ideaInput.focus(); showToast('请先输入你的想法'); return; }
         const prevSavedId = state.currentResult && state.currentResult.savedId;
         const result = buildEnhancedPrompt({
-          idea,
-          purpose: el.purposeInput.value.trim(),
-          framework: state.framework,
-          depth: state.depth,
-          lang: el.langSelect.value,
-          tone: el.toneSelect.value,
-          format: el.formatSelect.value,
-          modules: { ...state.modules },
-          manualDomain: el.domainSelect.value
+          idea, purpose: el.purposeInput.value.trim(), framework: state.framework,
+          depth: state.depth, lang: el.langSelect.value, tone: el.toneSelect.value,
+          format: el.formatSelect.value, modules: { ...state.modules },
+          manualDomain: el.domainSelect.value, video: { ...state.video }
         });
         if (!recordHistory && prevSavedId) result.savedId = prevSavedId;
-        state.currentResult = result;
-        state.isEditing = false;
+        state.currentResult = result; state.isEditing = false;
 
         if (recordHistory) {
           const dupIdx = state.history.findIndex(h => h.idea === result.idea && h.purpose === result.purpose && h.framework === result.framework && h.lang === result.lang);
           if (dupIdx !== -1) state.history.splice(dupIdx, 1);
           state.history.unshift(result);
           if (state.history.length > 40) state.history = state.history.slice(0, 40);
-          writeStore(HISTORY_KEY, state.history, 40);
-          updateCountsUI();
+          writeStore(HISTORY_KEY, state.history, 40); updateCountsUI();
         }
         renderOutput(result);
       }
 
-      function liveRefreshIfActive() {
-        if (state.currentResult && el.ideaInput.value.trim()) triggerGenerate(false);
-      }
+      function liveRefreshIfActive() { if (state.currentResult && el.ideaInput.value.trim()) triggerGenerate(false); }
 
       async function copyText(text) {
         try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return true; } } catch {}
         try {
-          const ta = document.createElement('textarea');
-          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-          document.body.appendChild(ta); ta.select();
-          const ok = document.execCommand('copy');
-          document.body.removeChild(ta); return ok;
+          const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); document.body.removeChild(ta); return ok;
         } catch { return false; }
       }
 
@@ -2251,50 +2055,42 @@
       function closeDrawer() { el.libraryModal.classList.add('hidden'); }
 
       function loadPromptIntoWorkspace(item, isSavedItem) {
-        el.ideaInput.value = item.idea || '';
-        el.purposeInput.value = item.purpose || '';
-        state.framework = item.framework || 'crispe';
-        state.depth = item.depth || 'standard';
-        el.langSelect.value = item.lang || 'zh';
+        el.ideaInput.value = item.idea || ''; el.purposeInput.value = item.purpose || '';
+        state.framework = item.framework || 'crispe'; state.depth = item.depth || 'standard';
+        if (item.lang && ['zh', 'en', 'dual', 'bilingual'].includes(item.lang)) el.langSelect.value = item.lang;
         state.currentResult = {
-          ...item,
-          savedId: isSavedItem ? item.id : (item.savedId || null),
+          ...item, savedId: isSavedItem ? item.id : (item.savedId || null),
           highlights: item.highlights || ['+已载入提示词'],
           diagnostics: item.diagnostics || evaluatePromptQuality(item.idea || '', item.purpose || '', item.output || '', { framework: item.framework || 'crispe', depth: item.depth || 'standard', modules: state.modules })
         };
-        state.isEditing = false;
-        renderFrameworks();
-        renderDepthButtons();
-        updateLiveDetection();
-        renderOutput(state.currentResult);
-        closeDrawer();
+        state.isEditing = false; renderFrameworks(); renderDepthButtons(); updateLiveDetection(); renderOutput(state.currentResult); closeDrawer();
+      }
+
+      function applyPreset(preset) {
+        el.ideaInput.value = preset.idea; el.purposeInput.value = preset.purpose; el.domainSelect.value = 'auto';
+        state.framework = preset.framework;
+        if (preset.videoOpts) state.video = { ...state.video, ...preset.videoOpts };
+        renderFrameworks(); updateLiveDetection(); triggerGenerate(true);
+        showToast(`已载入「${preset.label}」示例`);
       }
 
       // Events
       el.themeBtn.addEventListener('click', () => {
-        const isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
-          (!document.documentElement.hasAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark' || (!document.documentElement.hasAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
         const next = isDark ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', next);
         try { localStorage.setItem(THEME_KEY, next); } catch {}
         showToast(next === 'dark' ? '已切换至深色主题' : '已切换至浅色主题');
       });
 
-      el.presetsStrip.addEventListener('click', e => {
-        const btn = e.target.closest('[data-preset]');
-        if (!btn) return;
-        const p = PRESETS[Number(btn.dataset.preset)];
-        if (!p) return;
-        el.ideaInput.value = p.idea; el.purposeInput.value = p.purpose; el.domainSelect.value = 'auto';
-        state.framework = p.framework; renderFrameworks(); updateLiveDetection(); triggerGenerate(true);
-        showToast(`已载入「${p.label}」示例`);
-      });
+      el.presetsStrip.addEventListener('click', e => { const btn = e.target.closest('[data-preset]'); if (btn) { const p = PRESETS[Number(btn.dataset.preset)]; if (p) applyPreset(p); } });
+      el.tryH3Btn.addEventListener('click', () => applyPreset(PRESETS[0]));
+      el.trySeedanceBtn.addEventListener('click', () => applyPreset(PRESETS[1]));
+      el.openSavedEmptyBtn.addEventListener('click', () => openDrawer('saved'));
 
       el.quickAddChips.addEventListener('click', e => {
-        const btn = e.target.closest('[data-quick-add]');
-        if (!btn) return;
-        const phrase = btn.dataset.quickAdd;
-        const current = el.purposeInput.value.trim();
+        const btn = e.target.closest('[data-quick-add]'); if (!btn) return;
+        const phrase = btn.dataset.quickAdd, current = el.purposeInput.value.trim();
         if (current.includes(phrase)) { showToast('该要求已包含在目的中'); return; }
         el.purposeInput.value = current ? `${current}；${phrase}` : phrase;
         updateLiveDetection(); liveRefreshIfActive(); showToast('已补充到「你的目的」');
@@ -2302,106 +2098,92 @@
 
       el.ideaInput.addEventListener('input', updateLiveDetection);
       el.purposeInput.addEventListener('input', updateLiveDetection);
-      [el.ideaInput, el.purposeInput].forEach(inp => inp.addEventListener('keydown', e => {
-        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); triggerGenerate(true); }
-      }));
+      [el.ideaInput, el.purposeInput].forEach(inp => inp.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); triggerGenerate(true); } }));
 
       el.frameworkGroup.addEventListener('click', e => {
-        const btn = e.target.closest('[data-fw]');
-        if (!btn) return;
-        state.framework = btn.dataset.fw; renderFrameworks(); liveRefreshIfActive();
+        const btn = e.target.closest('[data-fw]'); if (!btn) return;
+        state.framework = btn.dataset.fw; renderFrameworks(); updateLiveDetection(); liveRefreshIfActive();
       });
 
-      document.querySelectorAll('.depth-btn').forEach(btn => btn.addEventListener('click', () => {
-        state.depth = btn.dataset.depth; renderDepthButtons(); liveRefreshIfActive();
-      }));
+      [[el.videoModeSelect, 'mode'], [el.videoStyleSelect, 'style'], [el.videoCameraSelect, 'camera'], [el.videoShotsSelect, 'shots'], [el.videoDurationSelect, 'duration'], [el.videoRatioSelect, 'ratio']]
+        .forEach(([node, key]) => node.addEventListener('change', () => { state.video[key] = node.value; liveRefreshIfActive(); }));
 
-      el.moduleToggles.addEventListener('click', e => {
-        const btn = e.target.closest('[data-mod]');
-        if (!btn) return;
-        state.modules[btn.dataset.mod] = !state.modules[btn.dataset.mod]; renderModules(); liveRefreshIfActive();
+      el.videoToggles.addEventListener('click', e => {
+        const btn = e.target.closest('[data-vmod]'); if (!btn) return;
+        state.video[btn.dataset.vmod] = !state.video[btn.dataset.vmod]; renderVideoToggles(); liveRefreshIfActive();
       });
 
-      [el.domainSelect, el.toneSelect, el.formatSelect, el.langSelect].forEach(sel => sel.addEventListener('change', () => {
-        updateLiveDetection(); liveRefreshIfActive();
-      }));
-
-      el.toggleAdvancedBtn.addEventListener('click', () => {
-        const collapsed = el.advancedControls.classList.toggle('advanced-collapsed');
-        el.toggleAdvancedArrow.textContent = collapsed ? '展开 ▾' : '收起 ▴';
-      });
+      document.querySelectorAll('.depth-btn').forEach(btn => btn.addEventListener('click', () => { state.depth = btn.dataset.depth; renderDepthButtons(); liveRefreshIfActive(); }));
+      el.moduleToggles.addEventListener('click', e => { const btn = e.target.closest('[data-mod]'); if (!btn) return; state.modules[btn.dataset.mod] = !state.modules[btn.dataset.mod]; renderModules(); liveRefreshIfActive(); });
+      [el.domainSelect, el.toneSelect, el.formatSelect, el.langSelect].forEach(sel => sel.addEventListener('change', () => { updateLiveDetection(); liveRefreshIfActive(); }));
+      el.toggleAdvancedBtn.addEventListener('click', () => { const c = el.advancedControls.classList.toggle('advanced-collapsed'); el.toggleAdvancedArrow.textContent = c ? '展开 ▾' : '收起 ▴'; });
 
       el.generateBtn.addEventListener('click', () => triggerGenerate(true));
-      el.trySampleBtn.addEventListener('click', () => {
-        const p = PRESETS[0];
-        el.ideaInput.value = p.idea; el.purposeInput.value = p.purpose; state.framework = p.framework;
-        renderFrameworks(); updateLiveDetection(); triggerGenerate(true);
-      });
-      el.openSavedEmptyBtn.addEventListener('click', () => openDrawer('saved'));
-
-      el.resetBtn.addEventListener('click', () => {
-        el.ideaInput.value = ''; el.purposeInput.value = '';
-        el.domainSelect.value = 'auto'; el.toneSelect.value = 'auto'; el.formatSelect.value = 'auto';
-        state.currentResult = null; state.isEditing = false;
-        updateLiveDetection(); renderOutput(null); el.ideaInput.focus(); showToast('已清空当前内容');
-      });
-
+      el.resetBtn.addEventListener('click', () => { el.ideaInput.value = ''; el.purposeInput.value = ''; state.currentResult = null; state.isEditing = false; updateLiveDetection(); renderOutput(null); el.ideaInput.focus(); showToast('已清空当前内容'); });
       el.tabResult.addEventListener('click', () => { state.activeTab = 'result'; renderTabs(); });
       el.tabCompare.addEventListener('click', () => { state.activeTab = 'compare'; renderTabs(); });
+
+      function syncEditedResult() {
+        const res = state.currentResult; if (!res) return;
+        if (res.bilingualPair) {
+          res.bilingualPair.zh = el.promptEditorZh.value;
+          res.bilingualPair.en = el.promptEditorEn.value;
+          res.output = `=== 中文增强提示词 ===\n\n${res.bilingualPair.zh}\n\n\n=== English Enhanced Prompt ===\n\n${res.bilingualPair.en}`;
+          el.zhCharBadge.textContent = `${res.bilingualPair.zh.length} 字`;
+          el.enCharBadge.textContent = `${res.bilingualPair.en.length} chars`;
+        } else res.output = el.promptEditor.value;
+        el.afterText.textContent = res.output;
+        el.tokenStats.textContent = `${res.output.length} 字 · ~${estimateTokens(res.output)} tokens`;
+      }
 
       el.toggleEditModeBtn.addEventListener('click', () => {
         if (!state.currentResult) return;
         if (state.isEditing) {
-          state.currentResult.output = el.promptEditor.value;
-          el.promptPreviewBox.innerHTML = renderFormattedPrompt(state.currentResult.output);
-          el.afterText.textContent = state.currentResult.output;
-          el.tokenStats.textContent = `${state.currentResult.output.length} 字 · ~${estimateTokens(state.currentResult.output)} tokens`;
+          syncEditedResult();
+          if (state.currentResult.bilingualPair) {
+            el.promptPreviewZh.innerHTML = renderFormattedPrompt(state.currentResult.bilingualPair.zh);
+            el.promptPreviewEn.innerHTML = renderFormattedPrompt(state.currentResult.bilingualPair.en);
+          } else el.promptPreviewBox.innerHTML = renderFormattedPrompt(state.currentResult.output);
           if (state.currentResult.savedId) {
             const idx = state.savedPrompts.findIndex(s => s.id === state.currentResult.savedId);
             if (idx !== -1) {
               state.savedPrompts[idx].output = state.currentResult.output;
+              state.savedPrompts[idx].bilingualPair = state.currentResult.bilingualPair || null;
               state.savedPrompts[idx].updatedAt = Date.now();
-              writeStore(SAVED_KEY, state.savedPrompts);
-              showToast('编辑内容已同步更新到提示词库');
+              writeStore(SAVED_KEY, state.savedPrompts); showToast('编辑内容已同步更新到提示词库');
             }
           }
         }
-        state.isEditing = !state.isEditing;
-        state.activeTab = 'result'; renderTabs(); syncEditModeUI();
-        if (state.isEditing) el.promptEditor.focus();
+        state.isEditing = !state.isEditing; state.activeTab = 'result'; renderTabs(); syncEditModeUI();
       });
 
-      el.promptEditor.addEventListener('input', () => {
-        if (!state.currentResult) return;
-        state.currentResult.output = el.promptEditor.value;
-        el.afterText.textContent = state.currentResult.output;
-        el.tokenStats.textContent = `${state.currentResult.output.length} 字 · ~${estimateTokens(state.currentResult.output)} tokens`;
-      });
+      [el.promptEditor, el.promptEditorZh, el.promptEditorEn].forEach(ed => ed.addEventListener('input', syncEditedResult));
 
       el.copyBtn.addEventListener('click', async () => {
         if (!state.currentResult) return;
         const ok = await copyText(state.currentResult.output);
         if (ok) {
-          el.copyBtnText.textContent = '已复制 ✓';
-          showToast('增强提示词已复制到剪贴板');
-          setTimeout(() => { el.copyBtnText.textContent = '复制提示词'; }, 1600);
-        } else showToast('复制受限，请切换「编辑微调」后手动复制');
+          const prev = el.copyBtnText.textContent; el.copyBtnText.textContent = '已复制 ✓';
+          showToast(state.currentResult.bilingualPair ? '已复制中英双语全部内容' : '增强提示词已复制');
+          setTimeout(() => { el.copyBtnText.textContent = prev; }, 1600);
+        } else showToast('复制受限');
       });
+
+      el.copyZhBtn.addEventListener('click', async () => { if (state.currentResult?.bilingualPair) showToast((await copyText(state.currentResult.bilingualPair.zh)) ? '已复制中文增强提示词' : '复制受限'); });
+      el.copyEnBtn.addEventListener('click', async () => { if (state.currentResult?.bilingualPair) showToast((await copyText(state.currentResult.bilingualPair.en)) ? 'English prompt copied!' : 'Copy blocked'); });
 
       el.exportBtn.addEventListener('click', () => {
         if (!state.currentResult) return;
-        downloadFile(`enhanced-prompt-${state.currentResult.domainKey || 'custom'}-${state.currentResult.framework}.md`, formatPromptAsMarkdown(state.currentResult), 'text/markdown;charset=utf-8');
+        downloadFile(`enhanced-prompt-${state.currentResult.framework}.md`, formatPromptAsMarkdown(state.currentResult), 'text/markdown;charset=utf-8');
         showToast('已导出 Markdown 文件');
       });
 
       el.saveToLibraryBtn.addEventListener('click', () => {
         if (!state.currentResult) return;
-        const existing = state.currentResult.savedId ? state.savedPrompts.find(s => s.id === state.currentResult.savedId) : null;
-        openSaveModal(state.currentResult, existing);
+        openSaveModal(state.currentResult, state.currentResult.savedId ? state.savedPrompts.find(s => s.id === state.currentResult.savedId) : null);
       });
-
       el.editSavedMetaBtn.addEventListener('click', () => {
-        if (!state.currentResult || !state.currentResult.savedId) return;
+        if (!state.currentResult?.savedId) return;
         const existing = state.savedPrompts.find(s => s.id === state.currentResult.savedId);
         if (existing) openSaveModal(state.currentResult, existing);
       });
@@ -2412,7 +2194,6 @@
       el.saveAsNewBtn.addEventListener('click', () => commitSave(true));
       el.saveTitleInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); commitSave(false); } });
 
-      // Drawer
       el.libraryBtn.addEventListener('click', () => openDrawer('saved'));
       el.historyBtn.addEventListener('click', () => openDrawer('history'));
       el.closeLibraryBtn.addEventListener('click', closeDrawer);
@@ -2421,106 +2202,68 @@
       el.drawerTabHistory.addEventListener('click', () => { state.drawerTab = 'history'; renderDrawer(); });
       el.savedSearch.addEventListener('input', renderSavedList);
       el.historySearch.addEventListener('input', renderHistoryList);
-
-      el.savedCategoryBar.addEventListener('click', e => {
-        const btn = e.target.closest('[data-cat-filter]');
-        if (!btn) return;
-        state.savedCategoryFilter = btn.dataset.catFilter; renderSavedList();
-      });
+      el.savedCategoryBar.addEventListener('click', e => { const btn = e.target.closest('[data-cat-filter]'); if (btn) { state.savedCategoryFilter = btn.dataset.catFilter; renderSavedList(); } });
 
       el.exportJsonBtn.addEventListener('click', () => {
         if (!state.savedPrompts.length) { showToast('提示词库为空'); return; }
-        const dateTag = new Date().toISOString().slice(0, 10);
-        downloadFile(`prompt-library-backup-${dateTag}.json`, JSON.stringify({ app: 'Prompt Studio', version: 1, exportedAt: new Date().toISOString(), prompts: state.savedPrompts }, null, 2), 'application/json;charset=utf-8');
-        showToast(`已导出 ${state.savedPrompts.length} 条提示词备份`);
+        downloadFile(`prompt-library-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'Prompt Studio', version: 2, exportedAt: new Date().toISOString(), prompts: state.savedPrompts }, null, 2), 'application/json;charset=utf-8');
+        showToast(`已导出 ${state.savedPrompts.length} 条备份`);
       });
 
       el.exportAllMdBtn.addEventListener('click', () => {
         if (!state.savedPrompts.length) { showToast('提示词库为空'); return; }
-        const dateTag = new Date().toISOString().slice(0, 10);
-        const md = [
-          `# 我的增强提示词库（导出于 ${dateTag}）`, '',
-          `共收录 **${state.savedPrompts.length}** 条结构化增强提示词。`, '', '---', '',
-          ...state.savedPrompts.map((item, idx) => `## ${idx + 1}. ${item.title}\n\n${formatPromptAsMarkdown(item).replace(/^# .*\n+/, '')}\n---`)
-        ].join('\n');
-        downloadFile(`prompt-library-archive-${dateTag}.md`, md, 'text/markdown;charset=utf-8');
-        showToast(`已汇总导出 ${state.savedPrompts.length} 条提示词 (.md)`);
+        const d = new Date().toISOString().slice(0, 10);
+        const md = [`# 我的增强提示词库（导出于 ${d}）`, '', `共收录 **${state.savedPrompts.length}** 条增强提示词。`, '', '---', '', ...state.savedPrompts.map((item, idx) => `## ${idx + 1}. ${item.title}\n\n${formatPromptAsMarkdown(item).replace(/^# .*\n+/, '')}\n---`)].join('\n');
+        downloadFile(`prompt-library-archive-${d}.md`, md, 'text/markdown;charset=utf-8');
+        showToast(`已汇总导出 ${state.savedPrompts.length} 条 (.md)`);
       });
 
       el.importJsonBtn.addEventListener('click', () => el.importJsonFile.click());
       el.importJsonFile.addEventListener('change', e => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
+        const file = e.target.files?.[0]; if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
           try {
             const parsed = JSON.parse(String(reader.result || '{}'));
             const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.prompts) ? parsed.prompts : null);
-            if (!incoming) throw new Error('Invalid format');
+            if (!incoming) throw new Error('Invalid');
             const existingIds = new Set(state.savedPrompts.map(s => s.id));
             let added = 0;
             for (const item of incoming) {
               if (!item || !item.output) continue;
               const id = item.id && !existingIds.has(item.id) ? item.id : `saved_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
               existingIds.add(id);
-              state.savedPrompts.unshift({
-                ...item, id,
-                title: item.title || suggestDefaultTitle(item),
-                category: item.category || '导入归档',
-                tags: Array.isArray(item.tags) ? item.tags : [],
-                createdAt: item.createdAt || Date.now(),
-                updatedAt: item.updatedAt || Date.now()
-              });
+              state.savedPrompts.unshift({ ...item, id, title: item.title || suggestDefaultTitle(item), category: item.category || '导入归档', tags: Array.isArray(item.tags) ? item.tags : [], createdAt: item.createdAt || Date.now(), updatedAt: item.updatedAt || Date.now() });
               added++;
             }
-            writeStore(SAVED_KEY, state.savedPrompts);
-            renderDrawer();
-            showToast(`成功导入 ${added} 条提示词`);
-          } catch {
-            showToast('导入失败：请选择有效的 JSON 备份文件');
-          } finally {
-            el.importJsonFile.value = '';
-          }
+            writeStore(SAVED_KEY, state.savedPrompts); renderDrawer(); showToast(`成功导入 ${added} 条提示词`);
+          } catch { showToast('导入失败：请选择有效的 JSON 备份文件'); } finally { el.importJsonFile.value = ''; }
         };
         reader.readAsText(file, 'utf-8');
       });
 
       el.toggleGhSyncBtn.addEventListener('click', () => {
-        el.ghRepoInput.value = state.ghConfig.repo || '';
-        el.ghFolderInput.value = state.ghConfig.folder || 'prompts';
-        el.ghTokenInput.value = state.ghConfig.token || '';
+        el.ghRepoInput.value = state.ghConfig.repo || ''; el.ghFolderInput.value = state.ghConfig.folder || 'prompts'; el.ghTokenInput.value = state.ghConfig.token || '';
         el.ghSyncBox.classList.toggle('hidden');
       });
       el.closeGhSyncBtn.addEventListener('click', () => el.ghSyncBox.classList.add('hidden'));
       el.saveGhConfigBtn.addEventListener('click', () => {
-        state.ghConfig = {
-          repo: el.ghRepoInput.value.trim(),
-          folder: el.ghFolderInput.value.trim() || 'prompts',
-          token: el.ghTokenInput.value.trim()
-        };
-        saveGhConfig(state.ghConfig);
-        el.ghSyncBox.classList.add('hidden');
-        renderSavedList();
+        state.ghConfig = { repo: el.ghRepoInput.value.trim(), folder: el.ghFolderInput.value.trim() || 'prompts', token: el.ghTokenInput.value.trim() };
+        saveGhConfig(state.ghConfig); el.ghSyncBox.classList.add('hidden'); renderSavedList();
         showToast(state.ghConfig.token ? 'GitHub 直存配置已保存' : '已清除 Token 配置');
       });
 
-      el.clearHistoryBtn.addEventListener('click', () => {
-        if (!state.history.length) { showToast('历史记录已经是空的'); return; }
-        state.history = [];
-        writeStore(HISTORY_KEY, state.history, 40);
-        renderDrawer();
-        showToast('已清空生成历史（提示词库不受影响）');
-      });
+      el.clearHistoryBtn.addEventListener('click', () => { if (!state.history.length) return; state.history = []; writeStore(HISTORY_KEY, state.history, 40); renderDrawer(); showToast('已清空生成历史'); });
 
       el.drawerList.addEventListener('click', async e => {
         const sLoad = e.target.closest('[data-saved-load]');
         if (sLoad) { const item = state.savedPrompts.find(s => s.id === sLoad.dataset.savedLoad); if (item) { loadPromptIntoWorkspace(item, true); showToast(`已载入「${item.title}」`); } return; }
         const sCopy = e.target.closest('[data-saved-copy]');
-        if (sCopy) { const item = state.savedPrompts.find(s => s.id === sCopy.dataset.savedCopy); if (item) { const ok = await copyText(item.output); showToast(ok ? `已复制「${item.title}」` : '复制受限'); } return; }
+        if (sCopy) { const item = state.savedPrompts.find(s => s.id === sCopy.dataset.savedCopy); if (item) showToast((await copyText(item.output)) ? `已复制「${item.title}」` : '复制受限'); return; }
         const sEdit = e.target.closest('[data-saved-edit]');
         if (sEdit) { const item = state.savedPrompts.find(s => s.id === sEdit.dataset.savedEdit); if (item) openSaveModal(item, item); return; }
         const sMd = e.target.closest('[data-saved-md]');
-        if (sMd) { const item = state.savedPrompts.find(s => s.id === sMd.dataset.savedMd); if (item) { const safeName = (item.title || 'prompt').replace(/[\\/:*?"<>|]/g, '-').slice(0, 32); downloadFile(`${safeName}.md`, formatPromptAsMarkdown(item), 'text/markdown;charset=utf-8'); showToast(`已导出「${item.title}」`); } return; }
+        if (sMd) { const item = state.savedPrompts.find(s => s.id === sMd.dataset.savedMd); if (item) { downloadFile(`${(item.title || 'prompt').replace(/[\\/:*?"<>|]/g, '-').slice(0, 32)}.md`, formatPromptAsMarkdown(item), 'text/markdown;charset=utf-8'); showToast(`已导出「${item.title}」`); } return; }
         const sGh = e.target.closest('[data-saved-gh]');
         if (sGh) { const item = state.savedPrompts.find(s => s.id === sGh.dataset.savedGh); if (item) await pushSavedPromptToGitHub(item); return; }
         const sFav = e.target.closest('[data-saved-fav]');
@@ -2529,7 +2272,7 @@
         if (sDel) {
           const id = sDel.dataset.savedDel;
           state.savedPrompts = state.savedPrompts.filter(s => s.id !== id);
-          if (state.currentResult && state.currentResult.savedId === id) { state.currentResult.savedId = null; syncSavedIndicator(); }
+          if (state.currentResult?.savedId === id) { state.currentResult.savedId = null; syncSavedIndicator(); }
           writeStore(SAVED_KEY, state.savedPrompts); renderDrawer(); showToast('已从提示词库移除'); return;
         }
         const hLoad = e.target.closest('[data-hist-load]');
